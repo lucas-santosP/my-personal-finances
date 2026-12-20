@@ -69,7 +69,7 @@ export default function App() {
   return (
     <>
       <AeroBackground />
-      <div className="flex h-screen font-sans p-3 gap-3 overflow-hidden">
+      <div className="flex h-screen w-full max-w-[2400px] mx-auto font-sans p-3 gap-3 overflow-hidden">
         {sidebarOpen && <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-30 md:hidden" onClick={() => setSidebarOpen(false)} />}
 
         <Sidebar

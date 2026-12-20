@@ -12,6 +12,7 @@ import { Button } from "./Button";
 import { SplitHandle } from "./SplitHandle";
 import { ScrollArea } from "./ScrollArea";
 import { useSplitRatio } from "../hooks/useSplitRatio";
+import { useElementWidth } from "../hooks/useElementWidth";
 import type { Entry, MonthData, MonthsMap, Section, View } from "../types";
 
 interface ModalState {
@@ -30,10 +31,9 @@ interface Props {
   onOpenSidebar: () => void;
 }
 
-const SPLIT_STORAGE_KEY = "month-split-ratio";
-const SPLIT_DEFAULT = 0.35;
-const SPLIT_MIN = 0.15;
-const SPLIT_MAX = 0.8;
+const COLUMN_SPLIT = { storageKey: "month-split-ratio", fallback: 0.35, min: 0.15, max: 0.8 };
+const ROW_SPLIT = { storageKey: "month-split-ratio-row", fallback: 0.5, min: 0.3, max: 0.7 };
+const SIDE_BY_SIDE_MIN_WIDTH = 1800;
 
 function MiniModal({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   return (
@@ -109,7 +109,12 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
   });
   const [confirmDel, setConfirmDel] = useState(false);
   const tablesRef = useRef<HTMLDivElement>(null);
-  const split = useSplitRatio(SPLIT_STORAGE_KEY, SPLIT_DEFAULT, SPLIT_MIN, SPLIT_MAX);
+  const columnSplit = useSplitRatio(COLUMN_SPLIT.storageKey, COLUMN_SPLIT.fallback, COLUMN_SPLIT.min, COLUMN_SPLIT.max);
+  const rowSplit = useSplitRatio(ROW_SPLIT.storageKey, ROW_SPLIT.fallback, ROW_SPLIT.min, ROW_SPLIT.max);
+  const tablesWidth = useElementWidth(tablesRef);
+  const sideBySide = tablesWidth >= SIDE_BY_SIDE_MIN_WIDTH;
+  const split = sideBySide ? rowSplit : columnSplit;
+  const splitBounds = sideBySide ? ROW_SPLIT : COLUMN_SPLIT;
   const [showCopy, setShowCopy] = useState(false);
   const [copyTarget, setCopyTarget] = useState({
     year,
@@ -291,13 +296,13 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
       <div className="flex flex-col gap-3 p-4 bg-transparent md:flex-1 md:min-h-0 md:px-6 md:pb-0 md:overflow-hidden">
         <div
           ref={tablesRef}
-          className="flex flex-col gap-3 md:gap-1.5 md:flex-1 md:min-h-0"
+          className={sideBySide ? "flex flex-row gap-1.5 flex-1 min-h-0" : "flex flex-col gap-3 md:gap-1.5 md:flex-1 md:min-h-0"}
           style={{ "--income-ratio": `${split.ratio * 100}%` } as CSSProperties}
         >
           {/* Income table */}
-          <div className="flex flex-col md:min-h-0 md:flex-shrink-0 md:basis-[var(--income-ratio)] glass rounded-2xl overflow-hidden">
+          <div className="flex flex-col md:min-h-0 md:min-w-0 md:flex-shrink-0 md:basis-[var(--income-ratio)] glass rounded-2xl overflow-hidden">
             <TableHeader section="income" entries={data.income} onAdd={() => setModal({ open: true, section: "income", entry: null })} />
-            <ScrollArea className="md:flex-1 md:min-h-0">
+            <ScrollArea axis="both" className="md:flex-1 md:min-h-0">
               <TableBody
                 section="income"
                 entries={data.income}
@@ -326,18 +331,19 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
 
           <SplitHandle
             containerRef={tablesRef}
+            direction={sideBySide ? "row" : "column"}
             ratio={split.ratio}
-            min={SPLIT_MIN}
-            max={SPLIT_MAX}
+            min={splitBounds.min}
+            max={splitBounds.max}
             onChange={split.setRatio}
             onCommit={split.commit}
             onReset={split.reset}
           />
 
           {/* Expenses table */}
-          <div className="flex flex-col md:min-h-0 md:flex-1 md:basis-0 glass rounded-2xl overflow-hidden">
+          <div className="flex flex-col md:min-h-0 md:min-w-0 md:flex-1 md:basis-0 glass rounded-2xl overflow-hidden">
             <TableHeader section="expenses" entries={data.expenses} onAdd={() => setModal({ open: true, section: "expenses", entry: null })} />
-            <ScrollArea className="md:flex-1 md:min-h-0">
+            <ScrollArea axis="both" className="md:flex-1 md:min-h-0">
               <TableBody
                 section="expenses"
                 entries={data.expenses}

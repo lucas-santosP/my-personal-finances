@@ -255,15 +255,15 @@ export function TableBody({ section, entries, year, month, onEdit, onDelete, onT
       </div>
 
       {/* Desktop table */}
-      <table className="hidden md:table w-full border-collapse table-fixed min-w-[520px]">
+      <table className="hidden md:table w-full border-collapse table-fixed min-w-[520px] xl:min-w-[860px]">
         <colgroup>
-          <col className="w-[28%]" />
-          <col className="w-[8%]" />
-          <col className="w-[10%]" />
-          <col className="w-[15%]" />
-          <col className="w-[16%]" />
-          <col className="w-[11%]" />
-          <col className="w-[12%]" />
+          <col className="w-[28%] xl:w-auto" />
+          <col className="w-[8%] xl:w-[88px]" />
+          <col className="w-[10%] xl:w-[84px]" />
+          <col className="w-[15%] xl:w-[140px]" />
+          <col className="w-[16%] xl:w-[128px]" />
+          <col className="w-[11%] xl:w-[104px]" />
+          <col className="w-[12%] xl:w-[88px]" />
         </colgroup>
         <thead>
           <tr
