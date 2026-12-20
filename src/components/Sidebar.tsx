@@ -1,5 +1,6 @@
+import { useState } from "react";
 import type { CSSProperties } from "react";
-import { IconChevronLeft, IconChevronRight, IconDownload, IconLayoutDashboard, IconLogout, IconUpload } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconDownload, IconInfoCircle, IconLayoutDashboard, IconLogout, IconUpload } from "@tabler/icons-react";
 import { Button } from "./Button";
 import { LogoMark } from "./LogoMark";
 import { MONTHS } from "../constants";
@@ -9,6 +10,7 @@ import { useAuth } from "../contexts/AuthContext";
 import type { MonthsMap, View } from "../types";
 import { ScrollArea } from "./ScrollArea";
 import { NewMonthPicker } from "./NewMonthPicker";
+import { AboutModal } from "./AboutModal";
 
 interface Props {
   months: MonthsMap;
@@ -25,6 +27,7 @@ interface Props {
 
 export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYear, onAddMonth, onReplaceAll, isOpen, onClose }: Props) {
   const { user, logout } = useAuth();
+  const [showAbout, setShowAbout] = useState(false);
   const monthsInYear = getMonthsForYear(months, viewYear);
 
   const navigate = (v: View) => {
@@ -255,6 +258,17 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
             {user?.displayName ?? user?.email}
           </span>
           <button
+            onClick={() => setShowAbout(true)}
+            title="About"
+            aria-label="About"
+            className="flex-shrink-0 p-1.5 rounded-lg bg-transparent border-none cursor-pointer transition-colors"
+            style={{ color: "var(--color-text-muted)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-accent)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-muted)")}
+          >
+            <IconInfoCircle size={14} />
+          </button>
+          <button
             onClick={logout}
             title="Sign out"
             className="flex-shrink-0 p-1.5 rounded-lg bg-transparent border-none cursor-pointer transition-colors"
@@ -266,6 +280,8 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
           </button>
         </div>
       </div>
+
+      {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
     </aside>
   );
 }

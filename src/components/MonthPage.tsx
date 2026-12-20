@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { IconCopy, IconMenu2, IconTrash } from "@tabler/icons-react";
 import { MONTHS } from "../constants";
 import { calcMonth, emptyMonth, fmt, mkId, monthKey } from "../utils/finance";
@@ -9,6 +9,7 @@ import { EntryModal } from "./EntryModal";
 import { TableHeader } from "./TableHeader";
 import { TableBody } from "./TableBody";
 import { Button } from "./Button";
+import { MiniModal } from "./MiniModal";
 import { SplitHandle } from "./SplitHandle";
 import { ScrollArea } from "./ScrollArea";
 import { useSplitRatio } from "../hooks/useSplitRatio";
@@ -34,46 +35,6 @@ interface Props {
 const COLUMN_SPLIT = { storageKey: "month-split-ratio", fallback: 0.35, min: 0.15, max: 0.8 };
 const ROW_SPLIT = { storageKey: "month-split-ratio-row", fallback: 0.5, min: 0.3, max: 0.7 };
 const SIDE_BY_SIDE_MIN_WIDTH = 1800;
-
-function MiniModal({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
-  return (
-    <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 flex items-center justify-center z-50 p-5"
-        style={{
-          backdropFilter: "blur(6px)",
-          WebkitBackdropFilter: "blur(6px)",
-          background: "rgba(12, 26, 46, 0.2)",
-        }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.18 }}
-        onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-      >
-        <motion.div
-          className="glass-strong rounded-2xl max-w-sm w-full p-5"
-          style={{ boxShadow: "var(--glass-shadow-lg)" }}
-          initial={{ opacity: 0, scale: 0.94, y: 16 }}
-          animate={{
-            opacity: 1,
-            scale: 1,
-            y: 0,
-            transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-          }}
-          exit={{
-            opacity: 0,
-            scale: 0.96,
-            y: 8,
-            transition: { duration: 0.15, ease: "easeIn" },
-          }}
-        >
-          {children}
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
-  );
-}
 
 interface StatCardProps {
   children: React.ReactNode;
