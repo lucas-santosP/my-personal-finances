@@ -1,24 +1,41 @@
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" rx="112" fill="#171717"/>
+<svg width="512" height="512" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tile" x1="32" y1="0" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="0.45" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#0369a1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 62) rotate(-90) scale(22 34)">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1="32" y1="0" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="18" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e0f2fe" stop-opacity="0.85"/>
+    </linearGradient>
+    <clipPath id="clip">
+      <rect width="64" height="64" rx="14"/>
+    </clipPath>
+  </defs>
 
-  <!-- Ascending bars -->
-  <rect x="96"  y="308" width="82" height="134" rx="16" fill="#14532d"/>
-  <rect x="215" y="228" width="82" height="214" rx="16" fill="#166534"/>
-  <rect x="334" y="148" width="82" height="294" rx="16" fill="#22c55e"/>
+  <g clip-path="url(#clip)">
+    <rect width="64" height="64" fill="url(#tile)"/>
+    <rect width="64" height="64" fill="url(#glow)"/>
+    <path d="M0 0H64V22C50 31 14 31 0 22Z" fill="url(#gloss)"/>
+  </g>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
 
-  <!-- Trend line connecting bar tops -->
-  <polyline
-    points="137,298 256,218 375,138"
-    fill="none"
-    stroke="white"
-    stroke-width="7"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    opacity="0.35"
-  />
+  <rect x="10" y="38" width="11" height="16" rx="3" fill="url(#bar)" fill-opacity="0.55"/>
+  <rect x="26.5" y="29" width="11" height="25" rx="3" fill="url(#bar)" fill-opacity="0.78"/>
+  <rect x="43" y="19" width="11" height="35" rx="3" fill="url(#bar)"/>
 
-  <!-- Dots at bar tops -->
-  <circle cx="137" cy="298" r="12" fill="white" opacity="0.55"/>
-  <circle cx="256" cy="218" r="12" fill="white" opacity="0.75"/>
-  <circle cx="375" cy="138" r="15" fill="white"/>
+  <polyline points="15.5,38 32,29 48.5,19" stroke="#0369a1" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="15.5" cy="38" r="2.6" fill="#0284c7"/>
+  <circle cx="32" cy="29" r="2.6" fill="#0284c7"/>
+  <circle cx="48.5" cy="19" r="6.5" fill="#ffffff" fill-opacity="0.35"/>
+  <circle cx="48.5" cy="19" r="3.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.6"/>
 </svg>

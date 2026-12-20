@@ -65,8 +65,8 @@ export function DayPickerInput({ year, month, value, onChange, placeholder = "Pi
         createPortal(
           <div
             ref={popoverRef}
-            style={{ top: pos.top, left: pos.left }}
-            className="fixed z-[9999] bg-white border border-neutral-200 rounded-md shadow-lg p-2 w-[250px]"
+            style={{ top: pos.top, left: pos.left, boxShadow: "var(--glass-shadow-lg)" }}
+            className="glass-strong fixed z-[9999] rounded-2xl p-2 w-[250px]"
           >
             <DayPicker
               mode="single"
@@ -91,9 +91,9 @@ export function DayPickerInput({ year, month, value, onChange, placeholder = "Pi
                 head_cell: "text-center text-[10px] font-medium text-neutral-400 py-1 w-8",
                 row: "",
                 cell: "p-0 text-center",
-                day: "w-full h-8 inline-flex items-center justify-center rounded-md text-xs text-neutral-700 hover:bg-neutral-100 cursor-pointer transition-colors",
-                day_selected: "bg-neutral-900 text-white hover:bg-neutral-800 font-medium rounded-md",
-                day_today: "text-green-600 font-semibold",
+                day: "w-full h-8 inline-flex items-center justify-center rounded-lg text-xs cursor-pointer transition-all duration-100",
+                day_selected: "font-bold rounded-lg",
+                day_today: "font-semibold",
                 day_outside: "opacity-0 pointer-events-none",
                 day_disabled: "text-neutral-300 cursor-default hover:bg-transparent",
               }}

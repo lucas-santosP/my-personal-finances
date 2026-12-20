@@ -33,10 +33,115 @@ function sortEntries(entries: Entry[], field: SortField, dir: SortDir): Entry[] 
   return [...entries].sort((a, b) => {
     const primary = compareEntries(a, b, field, dir);
     if (primary !== 0) return primary;
-    // Secondary sort: always by type (kind)
     if (field !== "kind") return a.kind.localeCompare(b.kind);
     return 0;
   });
+}
+
+function PaidButton({ paid, overdue, onClick }: { paid: boolean; overdue: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-6 h-6 rounded-lg inline-flex items-center justify-center cursor-pointer transition-all duration-150 border"
+      style={
+        paid
+          ? {
+              background: "linear-gradient(180deg, rgba(204,251,241,0.9) 0%, rgba(153,246,228,0.65) 100%)",
+              borderColor: "rgba(20,184,166,0.42)",
+              color: "var(--color-income)",
+              boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset, 0 1px 4px rgba(20,184,166,0.15)",
+            }
+          : overdue
+            ? {
+                background: "linear-gradient(180deg, rgba(255,228,230,0.9) 0%, rgba(254,205,211,0.65) 100%)",
+                borderColor: "rgba(244,63,94,0.42)",
+                color: "var(--color-expense-mid)",
+                boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset, 0 1px 4px rgba(244,63,94,0.15)",
+              }
+            : {
+                background: "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(224,242,254,0.55) 100%)",
+                borderColor: "rgba(14,165,233,0.2)",
+                color: "var(--color-text-muted)",
+                boxShadow: "0 1px 0 rgba(255,255,255,0.9) inset",
+              }
+      }
+    >
+      <IconCheck size={12} style={{ opacity: paid ? 1 : 0, transition: "opacity 0.15s" }} />
+    </button>
+  );
+}
+
+function KindBadge({ kind }: { kind: "PF" | "PJ" }) {
+  const isPF = kind === "PF";
+  return (
+    <span
+      className="text-xs font-semibold px-1.5 py-0.5 rounded-md"
+      style={{
+        background: isPF
+          ? "linear-gradient(180deg, rgba(224,242,254,0.92) 0%, rgba(186,230,253,0.65) 100%)"
+          : "linear-gradient(180deg, rgba(204,251,241,0.92) 0%, rgba(153,246,228,0.65) 100%)",
+        border: `1px solid ${isPF ? "rgba(14,165,233,0.3)" : "rgba(20,184,166,0.3)"}`,
+        color: isPF ? "var(--color-accent)" : "var(--color-income)",
+        boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset",
+      }}
+    >
+      {kind}
+    </span>
+  );
+}
+
+function CategoryBadge({ category }: { category: string }) {
+  return (
+    <span
+      className="text-xs px-2 py-0.5 rounded-md font-medium"
+      style={{
+        background: "linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(224,242,254,0.52) 100%)",
+        border: "1px solid rgba(14,165,233,0.18)",
+        color: "var(--color-text-secondary)",
+        boxShadow: "0 1px 0 rgba(255,255,255,0.9) inset",
+      }}
+    >
+      {category}
+    </span>
+  );
+}
+
+function ActionBtn({ onClick, title, danger, children }: { onClick: () => void; title: string; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      title={title}
+      className="p-1.5 rounded-lg cursor-pointer transition-all duration-150 border"
+      style={{
+        background: danger
+          ? "linear-gradient(180deg, rgba(255,228,230,0.85) 0%, rgba(255,205,210,0.55) 100%)"
+          : "linear-gradient(180deg, rgba(224,242,254,0.85) 0%, rgba(186,230,253,0.55) 100%)",
+        borderColor: danger ? "rgba(244,63,94,0.28)" : "rgba(14,165,233,0.28)",
+        color: danger ? "var(--color-expense-mid)" : "var(--color-accent)",
+        boxShadow: "0 1px 0 rgba(255,255,255,0.9) inset",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = danger
+          ? "linear-gradient(180deg, rgba(255,228,230,1) 0%, rgba(254,205,211,0.88) 100%)"
+          : "linear-gradient(180deg, rgba(224,242,254,1) 0%, rgba(186,230,253,0.88) 100%)";
+        e.currentTarget.style.borderColor = danger ? "rgba(244,63,94,0.5)" : "rgba(14,165,233,0.5)";
+        e.currentTarget.style.boxShadow = danger
+          ? "0 1px 0 rgba(255,255,255,0.9) inset, 0 2px 8px rgba(244,63,94,0.2)"
+          : "0 1px 0 rgba(255,255,255,0.9) inset, 0 2px 8px rgba(14,165,233,0.2)";
+        e.currentTarget.style.transform = "translateY(-1px)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = danger
+          ? "linear-gradient(180deg, rgba(255,228,230,0.85) 0%, rgba(255,205,210,0.55) 100%)"
+          : "linear-gradient(180deg, rgba(224,242,254,0.85) 0%, rgba(186,230,253,0.55) 100%)";
+        e.currentTarget.style.borderColor = danger ? "rgba(244,63,94,0.28)" : "rgba(14,165,233,0.28)";
+        e.currentTarget.style.boxShadow = "0 1px 0 rgba(255,255,255,0.9) inset";
+        e.currentTarget.style.transform = "";
+      }}
+    >
+      {children}
+    </button>
+  );
 }
 
 interface Props {
@@ -72,63 +177,76 @@ export function TableBody({ section, entries, year, month, onEdit, onDelete, onT
   const today = new Date().getDate();
   const isCurrentMonth = new Date().getFullYear() === year && new Date().getMonth() + 1 === month;
 
-  if (rows.length === 0) return <div className="py-10 text-center text-sm text-neutral-500">No {isIncome ? "income" : "expenses"} yet.</div>;
+  if (rows.length === 0)
+    return (
+      <div className="py-10 text-center text-sm font-medium" style={{ color: "var(--color-text-muted)" }}>
+        No {isIncome ? "income" : "expenses"} yet.
+      </div>
+    );
 
   return (
     <>
-      <div className="md:hidden">
+      {/* Mobile cards */}
+      <div className="md:hidden flex flex-col gap-2 p-2.5">
         {rows.map((e) => {
-          const overdue = !isIncome && isCurrentMonth && e.dueDay && Number(e.dueDay) < today;
+          const overdue = !isIncome && isCurrentMonth && !!e.dueDay && Number(e.dueDay) < today;
           return (
-            <div key={e.id} className="px-4 py-3 border-b border-neutral-100 hover:bg-neutral-50 transition-colors">
+            <div
+              key={e.id}
+              className="rounded-xl px-3.5 py-3 transition-all duration-150 relative overflow-hidden"
+              style={{
+                background: "rgba(255,255,255,0.72)",
+                backdropFilter: "blur(18px)",
+                WebkitBackdropFilter: "blur(18px)",
+                border: "1px solid rgba(255,255,255,0.88)",
+                boxShadow: isIncome
+                  ? "var(--glass-shadow), 0 0 0 1px rgba(20,184,166,0.1) inset"
+                  : "var(--glass-shadow), 0 0 0 1px rgba(244,63,94,0.08) inset",
+              }}
+            >
+              <div
+                className="absolute top-0 left-0 right-0 h-0.5 rounded-t-xl pointer-events-none"
+                style={{ background: isIncome ? "rgba(20,184,166,0.55)" : "rgba(244,63,94,0.45)" }}
+              />
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium truncate">{e.description}</p>
-                  {e.note && <p className="text-xs text-neutral-500 truncate mt-0.5">{e.note}</p>}
+                  <p className="text-sm font-semibold truncate" style={{ color: "var(--color-text-primary)" }}>
+                    {e.description}
+                  </p>
+                  {e.note && (
+                    <p className="text-xs truncate mt-0.5" style={{ color: "var(--color-text-muted)" }}>
+                      {e.note}
+                    </p>
+                  )}
                 </div>
-                <span>{isIncome ? "Received" : "Paid"}</span>
-                <button
-                  onClick={() => onToggle(e.id)}
-                  className={`flex-shrink-0 w-6 h-6 rounded-md inline-flex items-center justify-center border cursor-pointer transition-colors ${
-                    e.paid
-                      ? "bg-green-100 border-green-300 text-green-700"
-                      : overdue
-                        ? "bg-red-100 border-red-300 text-red-600"
-                        : "bg-red-50 border-red-200 text-red-300 hover:border-red-400"
-                  }`}
-                >
-                  <IconCheck size={12} className={e.paid ? "opacity-100" : "opacity-0"} />
-                </button>
+                <PaidButton paid={e.paid} overdue={overdue} onClick={() => onToggle(e.id)} />
               </div>
 
-              <div className="flex items-center justify-between mt-2 gap-2">
+              <div className="flex items-center justify-between mt-2.5 gap-2">
                 <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                  <span
-                    className={`text-xs font-medium px-1.5 py-0.5 rounded flex-shrink-0 ${e.kind === "PF" ? "bg-blue-50 text-blue-800" : "bg-green-50 text-green-800"}`}
-                  >
-                    {e.kind}
-                  </span>
-                  {e.dueDay && <span className="text-xs text-neutral-500 flex-shrink-0">Day {e.dueDay}</span>}
-                  <span className="text-xs px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 border border-neutral-200 truncate">
-                    {e.category}
-                  </span>
+                  <KindBadge kind={e.kind} />
+                  {e.dueDay && (
+                    <span className="text-xs font-medium flex-shrink-0" style={{ color: "var(--color-text-muted)" }}>
+                      Day {e.dueDay}
+                    </span>
+                  )}
+                  <CategoryBadge category={e.category} />
                 </div>
                 <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className={`text-sm font-medium ${isIncome ? "text-green-800" : ""}`}>{fmt(e.value)}</span>
-                  <button
-                    onClick={() => onEdit(e)}
-                    title="Edit"
-                    className="p-1.5 rounded text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 border border-neutral-200 bg-transparent cursor-pointer"
+                  <span
+                    className="text-sm font-bold mr-1"
+                    style={{
+                      color: isIncome ? "var(--color-income)" : "var(--color-text-primary)",
+                    }}
                   >
+                    {fmt(e.value)}
+                  </span>
+                  <ActionBtn onClick={() => onEdit(e)} title="Edit">
                     <IconPencil size={14} />
-                  </button>
-                  <button
-                    onClick={() => onDelete(e.id)}
-                    title="Delete"
-                    className="p-1.5 rounded text-neutral-500 hover:text-red-600 hover:bg-red-50 hover:border-red-200 border border-neutral-200 bg-transparent cursor-pointer"
-                  >
+                  </ActionBtn>
+                  <ActionBtn onClick={() => onDelete(e.id)} title="Delete" danger>
                     <IconX size={14} />
-                  </button>
+                  </ActionBtn>
                 </div>
               </div>
             </div>
@@ -136,97 +254,123 @@ export function TableBody({ section, entries, year, month, onEdit, onDelete, onT
         })}
       </div>
 
-      <table className="hidden md:table w-full border-collapse table-fixed min-w-[520px]">
+      {/* Desktop table */}
+      <table className="hidden md:table w-full border-collapse table-fixed min-w-[520px] xl:min-w-[860px]">
         <colgroup>
-          <col className="w-[28%]" />
-          <col className="w-[8%]" />
-          <col className="w-[10%]" />
-          <col className="w-[15%]" />
-          <col className="w-[16%]" />
-          <col className="w-[11%]" />
-          <col className="w-[12%]" />
+          <col className="w-[28%] xl:w-auto" />
+          <col className="w-[8%] xl:w-[88px]" />
+          <col className="w-[10%] xl:w-[84px]" />
+          <col className="w-[15%] xl:w-[140px]" />
+          <col className="w-[16%] xl:w-[128px]" />
+          <col className="w-[11%] xl:w-[104px]" />
+          <col className="w-[12%] xl:w-[88px]" />
         </colgroup>
         <thead>
-          <tr className="sticky top-0 bg-white z-10 shadow-[0_1px_0_0_theme(colors.neutral.200)]">
+          <tr
+            className="sticky top-0 z-10"
+            style={{
+              background: isIncome ? "linear-gradient(160deg, #dffcf5 0%, #f7fdfc 100%)" : "linear-gradient(160deg, #ffeef0 0%, #fff9fa 100%)",
+              boxShadow: isIncome
+                ? "0 1px 0 rgba(20,184,166,0.22), 0 4px 10px -6px rgba(15,118,110,0.25)"
+                : "0 1px 0 rgba(244,63,94,0.2), 0 4px 10px -6px rgba(190,18,60,0.22)",
+            }}
+          >
             {(
               [
                 { label: "Description", field: "description" as SortField },
                 { label: "Type", field: "kind" as SortField },
-                { label: isIncome ? "Date" : "Due", field: "dueDay" as SortField },
+                {
+                  label: isIncome ? "Date" : "Due",
+                  field: "dueDay" as SortField,
+                },
                 { label: "Category", field: "category" as SortField },
                 { label: "Value", field: "value" as SortField },
-                { label: isIncome ? "Received" : "Paid", field: "paid" as SortField },
+                {
+                  label: isIncome ? "Received" : "Paid",
+                  field: "paid" as SortField,
+                },
                 { label: "", field: null },
               ] as const
             ).map((h, i) => (
               <th
                 key={i}
-                className={`px-3 py-2 font-normal border-b border-neutral-200 text-xs text-neutral-500 ${i >= 4 ? "text-right" : "text-left"} ${h.field ? "cursor-pointer select-none hover:text-neutral-600" : ""}`}
+                className={`px-3 py-2.5 font-semibold text-[11px] uppercase tracking-wider ${i >= 4 ? "text-right" : "text-left"} ${h.field ? "cursor-pointer select-none" : ""}`}
+                style={{ color: "var(--color-text-secondary)" }}
                 onClick={h.field ? () => handleSort(h.field!) : undefined}
+                onMouseEnter={(e) => {
+                  if (h.field) (e.currentTarget as HTMLElement).style.color = "var(--color-accent)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.color = "var(--color-text-secondary)";
+                }}
               >
                 <span className={`inline-flex items-center gap-0.5 ${i >= 4 ? "justify-end" : ""}`}>
                   {h.label}
-                  {h.field && sortField === h.field && (sortDir === "asc" ? <IconChevronUp size={12} /> : <IconChevronDown size={12} />)}
+                  {h.field && sortField === h.field && (sortDir === "asc" ? <IconChevronUp size={11} /> : <IconChevronDown size={11} />)}
                 </span>
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((e) => (
-            <tr key={e.id} className="group hover:bg-neutral-50 transition-colors border-b border-neutral-100">
-              <td className="px-3 py-2.5">
-                <p className="text-sm font-medium truncate">{e.description}</p>
-                {e.note && <p className="text-xs text-neutral-500 truncate">{e.note}</p>}
-              </td>
-              <td className="px-3 py-2.5">
-                <span
-                  className={`text-xs font-medium px-1.5 py-0.5 rounded ${e.kind === "PF" ? "bg-blue-50 text-blue-800" : "bg-green-50 text-green-800"}`}
-                >
-                  {e.kind}
-                </span>
-              </td>
-              <td className="px-3 py-2.5 text-sm text-neutral-500">{e.dueDay ? `Day ${e.dueDay}` : "—"}</td>
-              <td className="px-3 py-2.5">
-                <span className="text-xs px-2 py-0.5 rounded bg-neutral-100 text-neutral-500 border border-neutral-200">{e.category}</span>
-              </td>
-              <td className="px-3 py-2.5 text-right text-sm font-medium">
-                <span className={isIncome ? "text-green-800" : ""}>{fmt(e.value)}</span>
-              </td>
-              <td className="px-3 py-2.5 text-right">
-                <button
-                  onClick={() => onToggle(e.id)}
-                  className={`w-6 h-6 rounded-md inline-flex items-center justify-center border cursor-pointer transition-colors ${
-                    e.paid
-                      ? "bg-green-100 border-green-300 text-green-700"
-                      : !isIncome && isCurrentMonth && e.dueDay && Number(e.dueDay) < today
-                        ? "bg-red-100 border-red-300 text-red-600"
-                        : "bg-red-50 border-red-200 text-red-300 hover:border-red-400"
-                  }`}
-                >
-                  <IconCheck size={12} className={e.paid ? "opacity-100" : "opacity-0"} />
-                </button>
-              </td>
-              <td className="px-2 py-2.5 text-right">
-                <div className="flex items-center gap-1 justify-end">
-                  <button
-                    onClick={() => onEdit(e)}
-                    title="Edit"
-                    className="p-2 rounded text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 border border-neutral-200 bg-transparent cursor-pointer"
+          {rows.map((e) => {
+            const overdue = !isIncome && isCurrentMonth && !!e.dueDay && Number(e.dueDay) < today;
+            return (
+              <tr
+                key={e.id}
+                className="group transition-colors border-b"
+                style={{ borderBottomColor: "var(--glass-border-subtle)" }}
+                onMouseEnter={(el) => {
+                  el.currentTarget.style.background = "var(--glass-bg)";
+                }}
+                onMouseLeave={(el) => {
+                  el.currentTarget.style.background = "transparent";
+                }}
+              >
+                <td className="px-3 py-2.5">
+                  <p className="text-sm font-semibold truncate" style={{ color: "var(--color-text-primary)" }}>
+                    {e.description}
+                  </p>
+                  {e.note && (
+                    <p className="text-xs truncate" style={{ color: "var(--color-text-muted)" }}>
+                      {e.note}
+                    </p>
+                  )}
+                </td>
+                <td className="px-3 py-2.5">
+                  <KindBadge kind={e.kind} />
+                </td>
+                <td className="px-3 py-2.5 text-sm" style={{ color: "var(--color-text-secondary)" }}>
+                  {e.dueDay ? `Day ${e.dueDay}` : "—"}
+                </td>
+                <td className="px-3 py-2.5">
+                  <CategoryBadge category={e.category} />
+                </td>
+                <td className="px-3 py-2.5 text-right text-sm font-bold">
+                  <span
+                    style={{
+                      color: isIncome ? "var(--color-income)" : "var(--color-text-primary)",
+                    }}
                   >
-                    <IconPencil size={14} />
-                  </button>
-                  <button
-                    onClick={() => onDelete(e.id)}
-                    title="Delete"
-                    className="p-2 rounded text-neutral-500 hover:text-red-600 hover:bg-red-50 hover:border-red-200 border border-neutral-200 bg-transparent cursor-pointer"
-                  >
-                    <IconX size={14} />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          ))}
+                    {fmt(e.value)}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5 text-right">
+                  <PaidButton paid={e.paid} overdue={overdue} onClick={() => onToggle(e.id)} />
+                </td>
+                <td className="px-2 py-2.5 text-right">
+                  <div className="flex items-center gap-1.5 justify-end">
+                    <ActionBtn onClick={() => onEdit(e)} title="Edit">
+                      <IconPencil size={15} />
+                    </ActionBtn>
+                    <ActionBtn onClick={() => onDelete(e.id)} title="Delete" danger>
+                      <IconX size={15} />
+                    </ActionBtn>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </>
