@@ -117,9 +117,14 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
   const splitBounds = sideBySide ? ROW_SPLIT : COLUMN_SPLIT;
   const [showCopy, setShowCopy] = useState(false);
   const [copyTarget, setCopyTarget] = useState({
-    year,
+    year: month === 12 ? year + 1 : year,
     month: month === 12 ? 1 : month + 1,
   });
+  const copyTargetKey = monthKey(Number(copyTarget.year), Number(copyTarget.month));
+  const copyTargetData = months[copyTargetKey];
+  const copyTargetCount = copyTargetData ? copyTargetData.income.length + copyTargetData.expenses.length : 0;
+  const copyIsSameMonth = Number(copyTarget.year) === year && Number(copyTarget.month) === month;
+  const copyWillReplace = !copyIsSameMonth && copyTargetCount > 0;
 
   const updateData = (fn: (d: MonthData) => MonthData) => {
     setMonths((prev) => {
@@ -169,6 +174,9 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
   };
 
   const handleCopy = () => {
+    if (copyIsSameMonth) {
+      return;
+    }
     const remap = (entries: Entry[]) => entries.map((e) => ({ ...e, id: mkId(), paid: false }));
     const key = monthKey(Number(copyTarget.year), Number(copyTarget.month));
     const newData = {
@@ -453,10 +461,27 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
               </select>
             </div>
           </div>
+          {copyIsSameMonth && (
+            <p
+              className="text-xs font-medium rounded-lg px-3 py-2 mb-4"
+              style={{ background: "var(--glass-bg-input)", color: "var(--color-text-secondary)" }}
+            >
+              This is the current month. Choose another one.
+            </p>
+          )}
+          {copyWillReplace && (
+            <p
+              className="text-xs font-medium rounded-lg px-3 py-2 mb-4"
+              style={{ background: "var(--color-pending-light)", color: "var(--color-pending)" }}
+            >
+              {MONTHS[Number(copyTarget.month) - 1]} {copyTarget.year} already has {copyTargetCount} {copyTargetCount === 1 ? "entry" : "entries"}.
+              Copying will replace them.
+            </p>
+          )}
           <div className="flex justify-end gap-2">
             <Button onClick={() => setShowCopy(false)}>Cancel</Button>
-            <Button variant="primary" onClick={handleCopy}>
-              Copy
+            <Button variant={copyWillReplace ? "danger" : "primary"} disabled={copyIsSameMonth} onClick={handleCopy}>
+              {copyWillReplace ? "Replace" : "Copy"}
             </Button>
           </div>
         </MiniModal>
