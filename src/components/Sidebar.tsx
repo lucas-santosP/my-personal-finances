@@ -7,6 +7,7 @@ import { calcMonth, getYears, getMonthsForYear, monthKey } from "../utils/financ
 import { exportJSON, importJSON } from "../utils/io";
 import { useAuth } from "../contexts/AuthContext";
 import type { MonthsMap, View } from "../types";
+import { ScrollArea } from "./ScrollArea";
 
 interface Props {
   months: MonthsMap;
@@ -169,67 +170,69 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
       </p>
 
       {/* Month list */}
-      <div className="flex-1 overflow-y-auto pb-2 px-2.5">
-        {monthsInYear.length === 0 && (
-          <p className="px-3 py-3 text-xs" style={{ color: "var(--color-text-muted)" }}>
-            No months yet.
-          </p>
-        )}
-        {monthsInYear.map((m) => {
-          const active = view.page === "month" && view.year === viewYear && view.month === m;
-          return (
-            <button
-              key={m}
-              onClick={() => navigate({ page: "month", year: viewYear, month: m })}
-              className="flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-sm text-left border-none cursor-pointer transition-all duration-150 mb-0.5"
-              style={
-                active
-                  ? {
-                      background: "var(--glass-bg-strong)",
-                      backdropFilter: "blur(12px)",
-                      WebkitBackdropFilter: "blur(12px)",
-                      border: "1px solid var(--glass-border)",
-                      boxShadow: "var(--glass-shadow)",
-                      color: "var(--color-accent)",
-                      fontWeight: 600,
-                    }
-                  : {
-                      background: "transparent",
-                      border: "1px solid transparent",
-                      color: "var(--color-text-muted)",
-                    }
-              }
-              onMouseEnter={(e) => {
-                if (!active) {
-                  e.currentTarget.style.background = "var(--glass-bg)";
-                  e.currentTarget.style.border = "1px solid var(--glass-border-subtle)";
-                  e.currentTarget.style.color = "var(--color-text-secondary)";
+      <ScrollArea className="flex-1 min-h-0">
+        <div className="pb-2 px-2.5">
+          {monthsInYear.length === 0 && (
+            <p className="px-3 py-3 text-xs" style={{ color: "var(--color-text-muted)" }}>
+              No months yet.
+            </p>
+          )}
+          {monthsInYear.map((m) => {
+            const active = view.page === "month" && view.year === viewYear && view.month === m;
+            return (
+              <button
+                key={m}
+                onClick={() => navigate({ page: "month", year: viewYear, month: m })}
+                className="flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-sm text-left border-none cursor-pointer transition-all duration-150 mb-0.5"
+                style={
+                  active
+                    ? {
+                        background: "var(--glass-bg-strong)",
+                        backdropFilter: "blur(12px)",
+                        WebkitBackdropFilter: "blur(12px)",
+                        border: "1px solid var(--glass-border)",
+                        boxShadow: "var(--glass-shadow)",
+                        color: "var(--color-accent)",
+                        fontWeight: 600,
+                      }
+                    : {
+                        background: "transparent",
+                        border: "1px solid transparent",
+                        color: "var(--color-text-muted)",
+                      }
                 }
-              }}
-              onMouseLeave={(e) => {
-                if (!active) {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.border = "1px solid transparent";
-                  e.currentTarget.style.color = "var(--color-text-muted)";
-                }
-              }}
-            >
-              <span>{MONTHS[m - 1]}</span>
-              <span className="flex items-center gap-2">
-                {pendingCount(viewYear, m) > 0 && (
-                  <span
-                    className="text-[10px] font-semibold leading-none min-w-4 text-center px-1.5 py-0.5 rounded-full text-white"
-                    style={{ background: "var(--color-expense-mid)" }}
-                  >
-                    {pendingCount(viewYear, m)}
-                  </span>
-                )}
-                <span className="w-2 h-2 rounded-full flex-shrink-0" style={dotStyle(viewYear, m)} />
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                onMouseEnter={(e) => {
+                  if (!active) {
+                    e.currentTarget.style.background = "var(--glass-bg)";
+                    e.currentTarget.style.border = "1px solid var(--glass-border-subtle)";
+                    e.currentTarget.style.color = "var(--color-text-secondary)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!active) {
+                    e.currentTarget.style.background = "transparent";
+                    e.currentTarget.style.border = "1px solid transparent";
+                    e.currentTarget.style.color = "var(--color-text-muted)";
+                  }
+                }}
+              >
+                <span>{MONTHS[m - 1]}</span>
+                <span className="flex items-center gap-2">
+                  {pendingCount(viewYear, m) > 0 && (
+                    <span
+                      className="text-[10px] font-semibold leading-none min-w-4 text-center px-1.5 py-0.5 rounded-full text-white"
+                      style={{ background: "var(--color-expense-mid)" }}
+                    >
+                      {pendingCount(viewYear, m)}
+                    </span>
+                  )}
+                  <span className="w-2 h-2 rounded-full flex-shrink-0" style={dotStyle(viewYear, m)} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </ScrollArea>
 
       {/* Footer */}
       <div className="p-2.5 flex flex-col gap-1.5" style={{ borderTop: "1px solid var(--glass-border)" }}>

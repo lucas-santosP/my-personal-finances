@@ -75,6 +75,30 @@ function MiniModal({ children, onClose }: { children: React.ReactNode; onClose: 
   );
 }
 
+interface StatCardProps {
+  children: React.ReactNode;
+  light: string;
+  glow: string;
+  className?: string;
+}
+
+function StatCard({ children, light, glow, className = "" }: StatCardProps) {
+  return (
+    <div
+      className={`glass-gloss rounded-xl px-3.5 py-3 overflow-hidden relative ${className}`}
+      style={{
+        background: `linear-gradient(160deg, ${light} 0%, rgba(255,255,255,0.62) 100%)`,
+        backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
+        border: "1px solid rgba(255,255,255,0.88)",
+        boxShadow: `0 3px 14px ${glow}, 0 1px 3px rgba(12,26,46,0.06), 0 1px 0 rgba(255,255,255,0.95) inset`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function MonthPage({ uid, year, month, months, setMonths, setView, onOpenSidebar }: Props) {
   const data = months[monthKey(year, month)] ?? emptyMonth();
   const { totalIncome, totalExpenses, balance, unpaid, pct } = calcMonth(data);
@@ -161,20 +185,6 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
 
   const statCards = [
     {
-      label: "Income",
-      value: totalIncome,
-      color: "var(--color-income)",
-      light: "var(--color-income-light)",
-      glow: "rgba(20,184,166,0.22)",
-    },
-    {
-      label: "Expenses",
-      value: totalExpenses,
-      color: "var(--color-expense)",
-      light: "var(--color-expense-light)",
-      glow: "rgba(244,63,94,0.22)",
-    },
-    {
       label: "Balance",
       value: balance,
       color: balance >= 0 ? "var(--color-income)" : "var(--color-expense)",
@@ -190,7 +200,21 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
     },
   ];
 
-  const pctColor = pct > 90 ? "var(--color-expense)" : pct > 70 ? "var(--color-pending)" : "var(--color-income)";
+  const hasIncome = totalIncome > 0;
+  const pctColor = !hasIncome
+    ? "var(--color-text-muted)"
+    : pct > 90
+      ? "var(--color-expense)"
+      : pct > 70
+        ? "var(--color-pending)"
+        : "var(--color-income)";
+  const pctLight = !hasIncome
+    ? "var(--glass-bg)"
+    : pct > 90
+      ? "var(--color-expense-light)"
+      : pct > 70
+        ? "var(--color-pending-light)"
+        : "var(--color-income-light)";
 
   return (
     <div className="flex flex-col h-auto overflow-y-auto md:h-full md:overflow-hidden">
@@ -230,32 +254,41 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
         </div>
 
         {/* Stat strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 px-4 md:px-6 py-3">
+        <div className="grid grid-cols-2 md:grid-cols-[minmax(10rem,14rem)_minmax(10rem,14rem)_1fr] gap-2.5 px-4 md:px-6 py-3">
           {statCards.map((s) => (
-            <div
-              key={s.label}
-              className="glass-gloss rounded-xl px-3.5 py-3 overflow-hidden relative"
-              style={{
-                background: `linear-gradient(160deg, ${s.light} 0%, rgba(255,255,255,0.62) 100%)`,
-                backdropFilter: "blur(18px)",
-                WebkitBackdropFilter: "blur(18px)",
-                border: "1px solid rgba(255,255,255,0.88)",
-                boxShadow: `0 3px 14px ${s.glow}, 0 1px 3px rgba(12,26,46,0.06), 0 1px 0 rgba(255,255,255,0.95) inset`,
-              }}
-            >
-              <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-xl" style={{ background: s.color }} />
+            <StatCard key={s.label} light={s.light} glow={s.glow}>
               <p className="text-[11px] font-medium mb-1" style={{ color: "var(--color-text-secondary)" }}>
                 {s.label}
               </p>
               <p className="text-sm font-bold" style={{ color: s.color }}>
                 {s.value.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 })}
               </p>
-            </div>
+            </StatCard>
           ))}
+          <StatCard className="col-span-2 md:col-span-1" light={pctLight} glow="rgba(12,26,46,0.06)">
+            <div className="flex justify-between items-center mb-1">
+              <p className="text-[11px] font-medium" style={{ color: "var(--color-text-secondary)" }}>
+                Spending rate
+              </p>
+              <p className="text-sm font-bold" style={{ color: pctColor }}>
+                {hasIncome ? `${pct}%` : "—"}
+              </p>
+            </div>
+            <div className="h-1.5 mt-2 rounded-full overflow-hidden" style={{ background: "var(--glass-bg-input)" }}>
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: hasIncome ? `${Math.min(pct, 100)}%` : "0%",
+                  background: pctColor,
+                  opacity: 0.75,
+                }}
+              />
+            </div>
+          </StatCard>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 p-4 bg-transparent md:flex-1 md:min-h-0 md:px-6 md:overflow-hidden">
+      <div className="flex flex-col gap-3 p-4 bg-transparent md:flex-1 md:min-h-0 md:px-6 md:pb-0 md:overflow-hidden">
         <div
           ref={tablesRef}
           className="flex flex-col gap-3 md:gap-1.5 md:flex-1 md:min-h-0"
@@ -331,30 +364,6 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
             </div>
           </div>
         </div>
-
-        {/* Spending rate */}
-        {totalIncome > 0 && (
-          <div className="flex-shrink-0 glass rounded-2xl px-5 py-4">
-            <div className="flex justify-between items-center mb-2.5">
-              <span className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
-                Spending rate
-              </span>
-              <span className="text-sm font-bold" style={{ color: pctColor }}>
-                {pct}%
-              </span>
-            </div>
-            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--glass-bg-input)" }}>
-              <div
-                className="h-full rounded-full transition-all"
-                style={{
-                  width: `${Math.min(pct, 100)}%`,
-                  background: pctColor,
-                  opacity: 0.75,
-                }}
-              />
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Entry modal */}
