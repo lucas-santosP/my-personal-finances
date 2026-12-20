@@ -105,3 +105,7 @@ bun dev
 | `bun run lint:fix`     | Run ESLint and auto-fix              |
 | `bun run format`       | Format all files with Prettier       |
 | `bun run format:check` | Check formatting without writing     |
+
+## License
+
+[MIT](LICENSE)
