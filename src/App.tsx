@@ -91,22 +91,12 @@ export default function App() {
               <AeroSpinner />
             </div>
           ) : (
-            <AnimatePresence mode="popLayout" initial={false}>
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${view.page}-${view.year}-${view.month}`}
-                initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
-                }}
-                exit={{
-                  opacity: 0,
-                  y: -8,
-                  scale: 0.98,
-                  transition: { duration: 0.2, ease: "easeIn" },
-                }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.3, ease: "easeOut" } }}
+                exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }}
                 className="flex-1 min-h-0 flex flex-col"
               >
                 {view.page === "dashboard" && (

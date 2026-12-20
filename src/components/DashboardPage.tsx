@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { motion } from "motion/react";
 import { IconMenu2 } from "@tabler/icons-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { MONTHS } from "../constants";
@@ -35,15 +34,6 @@ interface Props {
   viewYear: number;
   onOpenSidebar: () => void;
 }
-
-const floatIn = (delay = 0) => ({
-  initial: { opacity: 0, y: 14 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as [number, number, number, number], delay },
-  },
-});
 
 export function DashboardPage({ months, setView, viewYear, onOpenSidebar }: Props) {
   const currentYear = viewYear;
@@ -122,22 +112,19 @@ export function DashboardPage({ months, setView, viewYear, onOpenSidebar }: Prop
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div
-        className="flex-shrink-0 px-4 md:px-6 py-5"
-        style={{ borderBottom: "1px solid var(--glass-border)", background: "var(--glass-bg-strong)" }}
-      >
-        <div className="flex items-center gap-2">
+      <div className="flex-shrink-0 px-4 md:px-6 pt-5 pb-4">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             onClick={onOpenSidebar}
-            className="md:hidden p-1.5 -ml-1 rounded-xl border-none bg-transparent cursor-pointer transition-colors"
+            className="md:hidden flex-shrink-0 p-1.5 -ml-1 rounded-xl border-none bg-transparent cursor-pointer transition-colors"
             style={{ color: "var(--color-text-muted)" }}
             onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-accent)")}
             onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-muted)")}
           >
             <IconMenu2 size={20} />
           </button>
-          <div>
-            <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>
+          <div className="min-w-0 glass px-4 py-2 rounded-xl">
+            <h1 className="text-xl font-bold truncate" style={{ color: "var(--color-text-primary)" }}>
               Dashboard
             </h1>
             <p className="text-xs mt-0.5 font-medium" style={{ color: "var(--color-text-muted)" }}>
@@ -148,13 +135,12 @@ export function DashboardPage({ months, setView, viewYear, onOpenSidebar }: Prop
       </div>
 
       <ScrollArea className="flex-1 min-h-0">
-        <div className="px-4 md:px-6 py-5 flex flex-col gap-4">
+        <div className="px-4 md:px-6 pt-3 pb-5 flex flex-col gap-4">
           {/* Stat cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {statCards.map((s, i) => (
-              <motion.div
+            {statCards.map((s) => (
+              <div
                 key={s.label}
-                {...floatIn(i * 0.06)}
                 className="glass-gloss rounded-2xl px-4 py-3.5 relative overflow-hidden"
                 style={{
                   background: `linear-gradient(160deg, ${s.light} 0%, rgba(255,255,255,0.62) 100%)`,
@@ -170,14 +156,13 @@ export function DashboardPage({ months, setView, viewYear, onOpenSidebar }: Prop
                 <p className="text-lg font-bold" style={{ color: s.color }}>
                   {s.value}
                 </p>
-              </motion.div>
+              </div>
             ))}
           </div>
 
           {/* Empty state */}
           {monthsInYear.length === 0 && (
-            <motion.div
-              {...floatIn(0.1)}
+            <div
               className="glass rounded-2xl px-4 py-3.5 text-sm font-medium"
               style={{
                 borderColor: "var(--color-pending-light)",
@@ -186,11 +171,11 @@ export function DashboardPage({ months, setView, viewYear, onOpenSidebar }: Prop
               }}
             >
               No data for {currentYear}. Add a month from the sidebar to get started.
-            </motion.div>
+            </div>
           )}
 
           {/* Chart */}
-          <motion.div {...floatIn(0.1)} className="glass rounded-2xl px-5 pt-4 pb-3">
+          <div className="glass rounded-2xl px-5 pt-4 pb-3">
             <p className="text-xs font-semibold mb-3" style={{ color: "var(--color-text-muted)" }}>
               Monthly income vs expenses — {currentYear}
             </p>
@@ -232,11 +217,11 @@ export function DashboardPage({ months, setView, viewYear, onOpenSidebar }: Prop
                 />
               </LineChart>
             </ResponsiveContainer>
-          </motion.div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Category breakdown */}
-            <motion.div {...floatIn(0.16)} className="glass rounded-2xl px-5 pt-4 pb-4">
+            <div className="glass rounded-2xl px-5 pt-4 pb-4">
               <p className="text-xs font-semibold mb-3" style={{ color: "var(--color-text-muted)" }}>
                 Expenses by category — {currentYear}
               </p>
@@ -266,10 +251,10 @@ export function DashboardPage({ months, setView, viewYear, onOpenSidebar }: Prop
                   </div>
                 ))
               )}
-            </motion.div>
+            </div>
 
             {/* Monthly summary */}
-            <motion.div {...floatIn(0.2)} className="glass rounded-2xl px-5 pt-4 pb-2">
+            <div className="glass rounded-2xl px-5 pt-4 pb-2">
               <p className="text-xs font-semibold mb-3" style={{ color: "var(--color-text-muted)" }}>
                 Monthly summary — {currentYear}
               </p>
@@ -318,7 +303,7 @@ export function DashboardPage({ months, setView, viewYear, onOpenSidebar }: Prop
                   </button>
                 );
               })}
-            </motion.div>
+            </div>
           </div>
         </div>
       </ScrollArea>
