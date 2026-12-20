@@ -85,75 +85,37 @@ export function AuthPage() {
       >
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div
-            className="glass-gloss relative w-16 h-16 rounded-2xl flex items-center justify-center"
-            style={{
-              background: "var(--glass-bg-strong)",
-              border: "1.5px solid var(--glass-border)",
-              boxShadow: "var(--glass-shadow-md), 0 0 24px var(--color-accent-glow)",
-            }}
-          >
-            <LogoMark size={40} />
-          </div>
-          <p
-            className="mt-4 text-lg font-bold tracking-tight"
-            style={{ color: "var(--color-text-primary)" }}
-          >
+          <LogoMark size={64} className="rounded-[14px] shadow-[0_8px_24px_rgba(14,165,233,0.35)]" />
+          <p className="mt-4 text-lg font-bold tracking-tight" style={{ color: "var(--color-text-primary)" }}>
             My Finances
           </p>
-          <p
-            className="text-sm mt-0.5 font-medium"
-            style={{ color: "var(--color-text-muted)" }}
-          >
-            {mode === "signin"
-              ? "Sign in to your account"
-              : mode === "signup"
-                ? "Create a new account"
-                : "Reset your password"}
+          <p className="text-sm mt-0.5 font-medium" style={{ color: "var(--color-text-muted)" }}>
+            {mode === "signin" ? "Sign in to your account" : mode === "signup" ? "Create a new account" : "Reset your password"}
           </p>
         </div>
 
         {/* Form card */}
-        <div
-          className="glass-strong rounded-2xl p-6"
-          style={{ boxShadow: "var(--glass-shadow-lg)" }}
-        >
+        <div className="glass-strong rounded-2xl p-6" style={{ boxShadow: "var(--glass-shadow-lg)" }}>
           {mode !== "reset" && (
             <>
-              <Button
-                onClick={handleGoogle}
-                disabled={loading}
-                className="w-full !py-2.5"
-              >
+              <Button onClick={handleGoogle} disabled={loading} className="w-full !py-2.5">
                 <IconBrandGoogle size={16} />
                 Continue with Google
               </Button>
 
               <div className="flex items-center gap-3 my-5">
-                <div
-                  className="flex-1 h-px"
-                  style={{ background: "var(--glass-border)" }}
-                />
-                <span
-                  className="text-xs font-semibold"
-                  style={{ color: "var(--color-text-muted)" }}
-                >
+                <div className="flex-1 h-px" style={{ background: "var(--glass-border)" }} />
+                <span className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
                   or
                 </span>
-                <div
-                  className="flex-1 h-px"
-                  style={{ background: "var(--glass-border)" }}
-                />
+                <div className="flex-1 h-px" style={{ background: "var(--glass-border)" }} />
               </div>
             </>
           )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <label
-                className="text-[10px] font-semibold uppercase tracking-widest"
-                style={{ color: "var(--color-text-muted)" }}
-              >
+              <label className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: "var(--color-text-muted)" }}>
                 Email
               </label>
               <input
@@ -169,10 +131,7 @@ export function AuthPage() {
 
             {mode !== "reset" && (
               <div className="flex flex-col gap-1.5">
-                <label
-                  className="text-[10px] font-semibold uppercase tracking-widest"
-                  style={{ color: "var(--color-text-muted)" }}
-                >
+                <label className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: "var(--color-text-muted)" }}>
                   Password
                 </label>
                 <input
@@ -181,9 +140,7 @@ export function AuthPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  autoComplete={
-                    mode === "signup" ? "new-password" : "current-password"
-                  }
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
                   className="input-aero"
                 />
               </div>
@@ -216,18 +173,9 @@ export function AuthPage() {
               </p>
             )}
 
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={loading}
-              className="w-full !py-2.5 mt-1"
-            >
+            <Button type="submit" variant="primary" disabled={loading} className="w-full !py-2.5 mt-1">
               {loading && <IconLoader2 size={14} className="animate-spin" />}
-              {mode === "signin"
-                ? "Sign in"
-                : mode === "signup"
-                  ? "Create account"
-                  : "Send reset link"}
+              {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
             </Button>
           </form>
         </div>
@@ -243,15 +191,10 @@ export function AuthPage() {
                 }}
                 className="text-xs bg-transparent border-none cursor-pointer font-medium transition-colors"
                 style={{ color: "var(--color-text-muted)" }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.color = "var(--color-accent)")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.color = "var(--color-text-muted)")
-                }
+                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-accent)")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-muted)")}
               >
-                Don't have an account?{" "}
-                <span style={{ color: "var(--color-accent)" }}>Create one</span>
+                Don't have an account? <span style={{ color: "var(--color-accent)" }}>Create one</span>
               </button>
               <button
                 onClick={() => {
@@ -260,12 +203,8 @@ export function AuthPage() {
                 }}
                 className="text-xs bg-transparent border-none cursor-pointer font-medium transition-colors"
                 style={{ color: "var(--color-text-muted)" }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.color = "var(--color-text-secondary)")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.color = "var(--color-text-muted)")
-                }
+                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-text-secondary)")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-muted)")}
               >
                 Forgot password?
               </button>
@@ -279,15 +218,10 @@ export function AuthPage() {
               }}
               className="text-xs bg-transparent border-none cursor-pointer font-medium transition-colors"
               style={{ color: "var(--color-text-muted)" }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.color = "var(--color-accent)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.color = "var(--color-text-muted)")
-              }
+              onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-accent)")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-muted)")}
             >
-              Already have an account?{" "}
-              <span style={{ color: "var(--color-accent)" }}>Sign in</span>
+              Already have an account? <span style={{ color: "var(--color-accent)" }}>Sign in</span>
             </button>
           )}
         </div>
