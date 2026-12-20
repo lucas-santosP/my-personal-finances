@@ -164,7 +164,7 @@
     pointer-events: none;
   }
 
-  .btn-aero:hover {
+  .btn-aero:hover:not(:disabled) {
     background: linear-gradient(
       180deg,
       #7dd3fc 0%,
@@ -178,7 +178,7 @@
     transform: translateY(-1px);
   }
 
-  .btn-aero:active {
+  .btn-aero:active:not(:disabled) {
     transform: translateY(0);
     background: linear-gradient(
       180deg,
@@ -188,6 +188,12 @@
     box-shadow:
       0 1px 0 rgba(0, 0, 0, 0.15) inset,
       0 2px 4px rgba(14, 165, 233, 0.3);
+  }
+
+  .btn-aero:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
   }
 
   /* Aero secondary button — subtle blue-tinted glass */

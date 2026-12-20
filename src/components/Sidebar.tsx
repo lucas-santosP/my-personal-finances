@@ -1,13 +1,14 @@
 import type { CSSProperties } from "react";
-import { IconChevronLeft, IconChevronRight, IconDownload, IconLayoutDashboard, IconLogout, IconPlus, IconUpload } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconDownload, IconLayoutDashboard, IconLogout, IconUpload } from "@tabler/icons-react";
 import { Button } from "./Button";
 import { LogoMark } from "./LogoMark";
 import { MONTHS } from "../constants";
-import { calcMonth, getYears, getMonthsForYear, monthKey } from "../utils/finance";
+import { calcMonth, getMonthsForYear, monthKey } from "../utils/finance";
 import { exportJSON, importJSON } from "../utils/io";
 import { useAuth } from "../contexts/AuthContext";
 import type { MonthsMap, View } from "../types";
 import { ScrollArea } from "./ScrollArea";
+import { NewMonthPicker } from "./NewMonthPicker";
 
 interface Props {
   months: MonthsMap;
@@ -24,7 +25,6 @@ interface Props {
 
 export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYear, onAddMonth, onReplaceAll, isOpen, onClose }: Props) {
   const { user, logout } = useAuth();
-  const years = getYears(months);
   const monthsInYear = getMonthsForYear(months, viewYear);
 
   const navigate = (v: View) => {
@@ -49,19 +49,10 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
     return d.expenses.filter((e) => !e.paid).length + d.income.filter((e) => !e.paid).length;
   };
 
-  const handleAdd = () => {
-    const existing = new Set(monthsInYear);
-    let target: number | null = null;
-    for (let m = 1; m <= 12; m++) {
-      if (!existing.has(m)) {
-        target = m;
-        break;
-      }
-    }
-    if (!target) return;
-    onAddMonth(viewYear, target);
-    navigate({ page: "month", year: viewYear, month: target });
-  };
+  function handlePickMonth(month: number) {
+    onAddMonth(viewYear, month);
+    navigate({ page: "month", year: viewYear, month });
+  }
 
   const avatarLetter = user?.displayName?.[0] ?? user?.email?.[0] ?? "?";
 
@@ -76,28 +67,15 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
       ].join(" ")}
     >
       {/* Header */}
-      <div className="flex justify-between px-4 py-4" style={{ borderBottom: "1px solid var(--glass-border)" }}>
-        <div className="flex items-center gap-2.5">
-          <LogoMark size={32} />
-          <p className="text-sm font-bold tracking-tight" style={{ color: "var(--color-text-primary)" }}>
+      <div className="flex items-center justify-between gap-2 px-4 py-4" style={{ borderBottom: "1px solid var(--glass-border)" }}>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <LogoMark size={32} className="flex-shrink-0" />
+          <p className="text-sm font-bold tracking-tight whitespace-nowrap" style={{ color: "var(--color-text-primary)" }}>
             My Finances
           </p>
         </div>
 
-        <div className="flex items-center gap-0.5 mt-1">
-          {!years.includes(viewYear) && (
-            <Button
-              size="sm"
-              onClick={() => {
-                onAddMonth(viewYear, 1);
-                navigate({ page: "month", year: viewYear, month: 1 });
-              }}
-              className="!text-[10px] !px-2 !py-1"
-            >
-              <IconPlus size={10} />
-              year
-            </Button>
-          )}
+        <div className="flex items-center gap-0.5 flex-shrink-0">
           <button
             onClick={() => setViewYear((y) => y - 1)}
             className="p-1 rounded-lg bg-transparent border-none cursor-pointer transition-colors"
@@ -174,7 +152,7 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
         <div className="pb-2 px-2.5">
           {monthsInYear.length === 0 && (
             <p className="px-3 py-3 text-xs" style={{ color: "var(--color-text-muted)" }}>
-              No months yet.
+              No months in {viewYear} yet. Use <span className="font-semibold">New month</span> to start it.
             </p>
           )}
           {monthsInYear.map((m) => {
@@ -236,10 +214,7 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
 
       {/* Footer */}
       <div className="p-2.5 flex flex-col gap-1.5" style={{ borderTop: "1px solid var(--glass-border)" }}>
-        <Button variant="primary" size="sm" onClick={handleAdd} className="w-full !rounded-xl !py-2">
-          <IconPlus size={13} />
-          New month
-        </Button>
+        <NewMonthPicker year={viewYear} existingMonths={monthsInYear} onPick={handlePickMonth} />
         <div className="flex gap-1.5">
           <Button size="sm" onClick={() => exportJSON(months)} className="flex-1 !rounded-xl !py-2">
             <IconDownload size={13} />
