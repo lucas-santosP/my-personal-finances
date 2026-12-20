@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import { IconCheck, IconPlus, IconX } from "@tabler/icons-react";
 import { INCOME_CATS, EXPENSE_CATS } from "../constants";
 import { DayPickerInput } from "./DayPickerInput";
+import { Button } from "./Button";
 import type { Entry, Section } from "../types";
 
 interface FormState {
@@ -33,18 +35,54 @@ interface Props {
   month: number;
 }
 
-export function EntryModal({ section, entry, onSave, onClose, year, month }: Props) {
-  const [form, setForm] = useState<FormState>(entry ? { ...entry, value: String(entry.value), dueDay: entry.dueDay ?? "" } : emptyForm(section));
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
-  const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <label
+      className="text-[10px] font-semibold uppercase tracking-widest"
+      style={{ color: "var(--color-text-muted)" }}
+    >
+      {children}
+    </label>
+  );
+}
+
+export function EntryModal({
+  section,
+  entry,
+  onSave,
+  onClose,
+  year,
+  month,
+}: Props) {
+  const [form, setForm] = useState<FormState>(
+    entry
+      ? { ...entry, value: String(entry.value), dueDay: entry.dueDay ?? "" }
+      : emptyForm(section),
+  );
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof FormState, string>>
+  >({});
+  const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
   const cats = section === "income" ? INCOME_CATS : EXPENSE_CATS;
   const isEdit = !!entry;
   const selectedDay = form.dueDay ? Number(form.dueDay) : null;
+  const accentColor =
+    section === "income" ? "var(--color-income)" : "var(--color-expense)";
+  const accentLight =
+    section === "income"
+      ? "var(--color-income-light)"
+      : "var(--color-expense-light)";
 
   const validate = () => {
     const e: Partial<Record<keyof FormState, string>> = {};
     if (!form.description.trim()) e.description = "Description is required.";
-    if (!form.value || isNaN(Number(form.value)) || Number(form.value) <= 0) e.value = "Enter a valid amount greater than 0.";
+    if (
+      !form.value ||
+      isNaN(Number(form.value)) ||
+      Number(form.value) <= 0
+    )
+      e.value = "Enter a valid amount greater than 0.";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -64,157 +102,329 @@ export function EntryModal({ section, entry, onSave, onClose, year, month }: Pro
   }, [form, errors]);
 
   return (
-    <div
-      className="fixed inset-0 bg-black/30 flex items-end md:items-center justify-center z-50 md:p-5"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        className="bg-white rounded-t-2xl md:rounded-md border border-neutral-200 w-full md:max-w-md flex flex-col max-h-[92dvh] overflow-y-auto"
+    <AnimatePresence>
+      <motion.div
+        className="fixed inset-0 flex items-end md:items-center justify-center z-50 md:p-5"
+        style={{ backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
+        onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       >
-        <div className="md:hidden flex justify-center pt-3 pb-1 flex-shrink-0">
-          <div className="w-8 h-1 rounded-full bg-neutral-300" />
-        </div>
+        {/* Overlay tint */}
+        <motion.div
+          className="absolute inset-0"
+          style={{ background: "rgba(12, 26, 46, 0.25)" }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        />
 
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-200 flex-shrink-0">
-          <p className="text-sm font-medium">
-            {isEdit ? "Edit" : "Add"} {section === "income" ? "income" : "expense"}
-          </p>
-          <button onClick={onClose} className="text-neutral-500 hover:text-neutral-700 p-1 bg-transparent border-none cursor-pointer">
-            <IconX size={16} />
-          </button>
-        </div>
-
-        <div className="p-5 flex flex-col gap-3.5">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-neutral-500 uppercase tracking-wide">Description</label>
-            <input
-              value={form.description}
-              onChange={(e) => {
-                set("description", e.target.value);
-                if (errors.description) setErrors((p) => ({ ...p, description: undefined }));
-              }}
-              placeholder="e.g. Salary, Rent, Netflix…"
-              className={`w-full px-3 py-2 rounded-md border text-sm outline-none ${errors.description ? "border-red-300 bg-red-50" : "border-neutral-200 bg-white"}`}
-            />
-            {errors.description && <span className="text-xs text-red-600">{errors.description}</span>}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-neutral-500 uppercase tracking-wide">Value</label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={form.value}
-                onChange={(e) => {
-                  set("value", e.target.value);
-                  if (errors.value) setErrors((p) => ({ ...p, value: undefined }));
-                }}
-                placeholder="0.00"
-                className={`w-full px-3 py-2 rounded-md border text-sm outline-none ${errors.value ? "border-red-300 bg-red-50" : "border-neutral-200 bg-white"}`}
-              />
-              {errors.value && <span className="text-xs text-red-600">{errors.value}</span>}
-            </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-neutral-500 uppercase tracking-wide">
-                {section === "income" ? "Received day" : "Due day"}
-              </label>
-              <div className="flex gap-1.5">
-                <DayPickerInput
-                  year={year}
-                  month={month}
-                  value={selectedDay}
-                  onChange={(d) => set("dueDay", d ? String(d) : "")}
-                  className="flex-1 min-w-0 px-3 py-2 rounded-md border border-neutral-200 bg-white text-sm outline-none cursor-pointer"
-                />
-                {form.dueDay && (
-                  <button
-                    onClick={() => set("dueDay", "")}
-                    className="px-2.5 py-2 rounded-md border border-neutral-200 text-neutral-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 bg-transparent cursor-pointer transition-colors"
-                  >
-                    <IconX size={13} />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-neutral-500 uppercase tracking-wide">Category</label>
-              <select
-                value={form.category}
-                onChange={(e) => set("category", e.target.value)}
-                className="w-full px-3 py-2 rounded-md border border-neutral-200 bg-white text-sm outline-none"
-              >
-                {cats.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-neutral-500 uppercase tracking-wide">Type</label>
-              <div className="flex gap-2 pt-1">
-                {(["PF", "PJ"] as const).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => set("kind", t)}
-                    className={`flex-1 py-2 rounded-md text-xs border cursor-pointer transition-colors ${
-                      form.kind === t
-                        ? t === "PF"
-                          ? "bg-blue-50 text-blue-800 border-blue-200"
-                          : "bg-green-50 text-green-800 border-green-200"
-                        : "bg-white text-neutral-500 border-neutral-200 hover:bg-neutral-50"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-neutral-500 uppercase tracking-wide">
-              Note <span className="normal-case font-normal">(optional)</span>
-            </label>
-            <input
-              value={form.note}
-              onChange={(e) => set("note", e.target.value)}
-              placeholder="Any extra detail…"
-              className="w-full px-3 py-2 rounded-md border border-neutral-200 bg-white text-sm outline-none"
-            />
-          </div>
-
-          <div className="flex items-center gap-2.5 cursor-pointer select-none" onClick={() => set("paid", !form.paid)}>
+        {/* Modal panel */}
+        <motion.div
+          className="relative rounded-t-3xl md:rounded-2xl w-full md:max-w-md flex flex-col max-h-[92dvh] overflow-y-auto"
+          style={{
+            background: "rgba(245, 251, 255, 0.94)",
+            backdropFilter: "blur(28px)",
+            WebkitBackdropFilter: "blur(28px)",
+            border: "1px solid var(--glass-border)",
+            boxShadow: "var(--glass-shadow-lg)",
+          }}
+          initial={{ opacity: 0, scale: 0.94, y: 24 }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+          }}
+          exit={{
+            opacity: 0,
+            scale: 0.96,
+            y: 16,
+            transition: { duration: 0.18, ease: "easeIn" },
+          }}
+        >
+          {/* Mobile drag handle */}
+          <div className="md:hidden flex justify-center pt-3 pb-1 flex-shrink-0">
             <div
-              className={`w-6 h-6 rounded-md inline-flex items-center justify-center border transition-colors ${
-                form.paid ? "bg-green-100 border-green-300 text-green-700" : "bg-red-50 border-red-200 text-red-300"
-              }`}
-            >
-              <IconCheck size={12} className={form.paid ? "opacity-100" : "opacity-0"} />
-            </div>
-            <span className="text-sm text-neutral-600">Mark as {section === "income" ? "received" : "paid"}</span>
+              className="w-10 h-1 rounded-full"
+              style={{ background: "var(--glass-border-input)" }}
+            />
           </div>
 
-          <div className="flex gap-2 pt-1 pb-safe">
+          {/* Header */}
+          <div
+            className="flex items-center justify-between px-5 py-4 flex-shrink-0"
+            style={{ borderBottom: "1px solid var(--glass-border)" }}
+          >
+            <div className="flex items-center gap-2.5">
+              <div
+                className="w-2 h-2 rounded-full"
+                style={{ background: accentColor }}
+              />
+              <p
+                className="text-sm font-bold"
+                style={{ color: "var(--color-text-primary)" }}
+              >
+                {isEdit ? "Edit" : "Add"}{" "}
+                {section === "income" ? "income" : "expense"}
+              </p>
+            </div>
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 rounded-md border border-neutral-200 text-sm text-neutral-600 hover:bg-neutral-50 bg-transparent cursor-pointer"
+              className="flex items-center justify-center cursor-pointer transition-all duration-150 flex-shrink-0"
+              style={{
+                width: "28px",
+                height: "28px",
+                borderRadius: "50%",
+                background: "linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(224,242,254,0.72) 100%)",
+                border: "1px solid rgba(14,165,233,0.22)",
+                color: "var(--color-text-muted)",
+                boxShadow: "0 1px 0 rgba(255,255,255,0.95) inset, 0 2px 4px rgba(14,165,233,0.08)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = "var(--color-accent)";
+                e.currentTarget.style.borderColor = "rgba(14,165,233,0.45)";
+                e.currentTarget.style.background = "linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(186,230,253,0.88) 100%)";
+                e.currentTarget.style.boxShadow = "0 1px 0 rgba(255,255,255,0.95) inset, 0 2px 8px rgba(14,165,233,0.2)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = "var(--color-text-muted)";
+                e.currentTarget.style.borderColor = "rgba(14,165,233,0.22)";
+                e.currentTarget.style.background = "linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(224,242,254,0.72) 100%)";
+                e.currentTarget.style.boxShadow = "0 1px 0 rgba(255,255,255,0.95) inset, 0 2px 4px rgba(14,165,233,0.08)";
+              }}
             >
-              Cancel
-            </button>
-            <button
-              onClick={handleSave}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-neutral-900 text-white text-sm hover:bg-neutral-700 border-none cursor-pointer"
-            >
-              <IconPlus size={13} />
-              <span>{isEdit ? "Save changes" : "Add"}</span>
+              <IconX size={13} />
             </button>
           </div>
-        </div>
-      </div>
-    </div>
+
+          {/* Form */}
+          <div className="p-5 flex flex-col gap-4">
+            {/* Description */}
+            <div className="flex flex-col gap-1.5">
+              <FieldLabel>Description</FieldLabel>
+              <input
+                value={form.description}
+                onChange={(e) => {
+                  set("description", e.target.value);
+                  if (errors.description)
+                    setErrors((p) => ({ ...p, description: undefined }));
+                }}
+                placeholder="e.g. Salary, Rent, Netflix…"
+                className="input-aero"
+                style={
+                  errors.description
+                    ? {
+                        borderColor: "var(--color-expense-mid)",
+                        background: "var(--color-expense-light)",
+                      }
+                    : {}
+                }
+              />
+              {errors.description && (
+                <span
+                  className="text-xs font-medium"
+                  style={{ color: "var(--color-expense)" }}
+                >
+                  {errors.description}
+                </span>
+              )}
+            </div>
+
+            {/* Value + Due day */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel>Value</FieldLabel>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.value}
+                  onChange={(e) => {
+                    set("value", e.target.value);
+                    if (errors.value)
+                      setErrors((p) => ({ ...p, value: undefined }));
+                  }}
+                  placeholder="0.00"
+                  className="input-aero"
+                  style={
+                    errors.value
+                      ? {
+                          borderColor: "var(--color-expense-mid)",
+                          background: "var(--color-expense-light)",
+                        }
+                      : {}
+                  }
+                />
+                {errors.value && (
+                  <span
+                    className="text-xs font-medium"
+                    style={{ color: "var(--color-expense)" }}
+                  >
+                    {errors.value}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel>
+                  {section === "income" ? "Received day" : "Due day"}
+                </FieldLabel>
+                <div className="flex gap-1.5">
+                  <DayPickerInput
+                    year={year}
+                    month={month}
+                    value={selectedDay}
+                    onChange={(d) => set("dueDay", d ? String(d) : "")}
+                    className="input-aero flex-1 min-w-0 cursor-pointer"
+                  />
+                  {form.dueDay && (
+                    <button
+                      onClick={() => set("dueDay", "")}
+                      className="px-2.5 rounded-xl border-none cursor-pointer transition-colors"
+                      style={{
+                        background: "var(--glass-bg-strong)",
+                        border: "1px solid var(--glass-border)",
+                        color: "var(--color-text-muted)",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = "var(--color-expense-mid)";
+                        e.currentTarget.style.borderColor =
+                          "var(--color-expense-mid)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = "var(--color-text-muted)";
+                        e.currentTarget.style.borderColor =
+                          "var(--glass-border)";
+                      }}
+                    >
+                      <IconX size={13} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Category + Type */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel>Category</FieldLabel>
+                <select
+                  value={form.category}
+                  onChange={(e) => set("category", e.target.value)}
+                  className="input-aero"
+                >
+                  {cats.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel>Type</FieldLabel>
+                <div className="flex gap-2 pt-0.5">
+                  {(["PF", "PJ"] as const).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => set("kind", t)}
+                      className="flex-1 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-150 border"
+                      style={
+                        form.kind === t
+                          ? {
+                              background: accentLight,
+                              borderColor: accentColor,
+                              color: accentColor,
+                              boxShadow: `0 0 0 1px ${accentColor}22`,
+                            }
+                          : {
+                              background: "var(--glass-bg)",
+                              borderColor: "var(--glass-border-input)",
+                              color: "var(--color-text-muted)",
+                            }
+                      }
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Note */}
+            <div className="flex flex-col gap-1.5">
+              <FieldLabel>
+                Note{" "}
+                <span className="normal-case font-normal">(optional)</span>
+              </FieldLabel>
+              <input
+                value={form.note}
+                onChange={(e) => set("note", e.target.value)}
+                placeholder="Any extra detail…"
+                className="input-aero"
+              />
+            </div>
+
+            {/* Paid toggle */}
+            <div
+              className="flex items-center gap-3 cursor-pointer select-none py-1"
+              onClick={() => set("paid", !form.paid)}
+            >
+              <div
+                className="w-6 h-6 rounded-lg inline-flex items-center justify-center transition-all duration-150"
+                style={
+                  form.paid
+                    ? {
+                        background: "var(--color-income-light)",
+                        border: "1.5px solid var(--color-income-mid)",
+                        color: "var(--color-income)",
+                      }
+                    : {
+                        background: "var(--glass-bg-input)",
+                        border: "1.5px solid var(--glass-border-input)",
+                        color: "var(--color-text-muted)",
+                      }
+                }
+              >
+                <IconCheck
+                  size={12}
+                  style={{ opacity: form.paid ? 1 : 0, transition: "opacity 0.15s" }}
+                />
+              </div>
+              <span
+                className="text-sm font-medium"
+                style={{ color: "var(--color-text-secondary)" }}
+              >
+                Mark as {section === "income" ? "received" : "paid"}
+              </span>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-2.5 pt-1 pb-safe">
+              <Button onClick={onClose} className="flex-1 !py-2.5">
+                Cancel
+              </Button>
+              <Button
+                variant={section === "expenses" ? "danger" : "primary"}
+                onClick={handleSave}
+                className="flex-1 !py-2.5"
+                style={
+                  section === "income"
+                    ? {
+                        background:
+                          "linear-gradient(180deg, #2dd4bf 0%, #14b8a6 45%, #0f766e 100%)",
+                        boxShadow:
+                          "0 1px 0 rgba(255,255,255,0.35) inset, 0 -1px 0 rgba(0,0,0,0.12) inset, 0 2px 8px rgba(20, 184, 166, 0.4)",
+                      }
+                    : undefined
+                }
+              >
+                <IconPlus size={13} />
+                <span>{isEdit ? "Save changes" : "Add"}</span>
+              </Button>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
   );
 }

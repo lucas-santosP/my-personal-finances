@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 import { IconBrandGoogle, IconLoader2 } from "@tabler/icons-react";
 import { useAuth } from "../contexts/AuthContext";
 import { LogoMark } from "./LogoMark";
+import { Button } from "./Button";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -70,39 +72,90 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4">
+      <motion.div
+        className="w-full max-w-sm"
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+        }}
+      >
+        {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <LogoMark size={48} />
-          <p className="mt-3 text-base font-semibold tracking-tight text-neutral-900">My Finances</p>
-          <p className="text-sm text-neutral-500 mt-0.5">
-            {mode === "signin" ? "Sign in to your account" : mode === "signup" ? "Create a new account" : "Reset your password"}
+          <div
+            className="glass-gloss relative w-16 h-16 rounded-2xl flex items-center justify-center"
+            style={{
+              background: "var(--glass-bg-strong)",
+              border: "1.5px solid var(--glass-border)",
+              boxShadow: "var(--glass-shadow-md), 0 0 24px var(--color-accent-glow)",
+            }}
+          >
+            <LogoMark size={40} />
+          </div>
+          <p
+            className="mt-4 text-lg font-bold tracking-tight"
+            style={{ color: "var(--color-text-primary)" }}
+          >
+            My Finances
+          </p>
+          <p
+            className="text-sm mt-0.5 font-medium"
+            style={{ color: "var(--color-text-muted)" }}
+          >
+            {mode === "signin"
+              ? "Sign in to your account"
+              : mode === "signup"
+                ? "Create a new account"
+                : "Reset your password"}
           </p>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-xl p-6 shadow-sm">
+        {/* Form card */}
+        <div
+          className="glass-strong rounded-2xl p-6"
+          style={{ boxShadow: "var(--glass-shadow-lg)" }}
+        >
           {mode !== "reset" && (
             <>
-              <button
+              <Button
                 onClick={handleGoogle}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-md border border-neutral-200 text-sm text-neutral-700 hover:bg-neutral-50 bg-white cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full !py-2.5"
               >
                 <IconBrandGoogle size={16} />
                 Continue with Google
-              </button>
+              </Button>
 
-              <div className="flex items-center gap-3 my-4">
-                <div className="flex-1 h-px bg-neutral-200" />
-                <span className="text-xs text-neutral-500">or</span>
-                <div className="flex-1 h-px bg-neutral-200" />
+              <div className="flex items-center gap-3 my-5">
+                <div
+                  className="flex-1 h-px"
+                  style={{ background: "var(--glass-border)" }}
+                />
+                <span
+                  className="text-xs font-semibold"
+                  style={{ color: "var(--color-text-muted)" }}
+                >
+                  or
+                </span>
+                <div
+                  className="flex-1 h-px"
+                  style={{ background: "var(--glass-border)" }}
+                />
               </div>
             </>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-neutral-500 uppercase tracking-wide">Email</label>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-[10px] font-semibold uppercase tracking-widest"
+                style={{ color: "var(--color-text-muted)" }}
+              >
+                Email
+              </label>
               <input
                 type="email"
                 value={email}
@@ -110,40 +163,77 @@ export function AuthPage() {
                 placeholder="you@example.com"
                 required
                 autoComplete="email"
-                className="w-full px-3 py-2.5 rounded-md border border-neutral-200 text-sm outline-none focus:border-neutral-400"
+                className="input-aero"
               />
             </div>
 
             {mode !== "reset" && (
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-neutral-500 uppercase tracking-wide">Password</label>
+              <div className="flex flex-col gap-1.5">
+                <label
+                  className="text-[10px] font-semibold uppercase tracking-widest"
+                  style={{ color: "var(--color-text-muted)" }}
+                >
+                  Password
+                </label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  className="w-full px-3 py-2.5 rounded-md border border-neutral-200 text-sm outline-none focus:border-neutral-400"
+                  autoComplete={
+                    mode === "signup" ? "new-password" : "current-password"
+                  }
+                  className="input-aero"
                 />
               </div>
             )}
 
-            {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-md">{error}</p>}
-            {info && <p className="text-xs text-green-700 bg-green-50 px-3 py-2 rounded-md">{info}</p>}
+            {error && (
+              <p
+                className="text-xs font-medium px-3 py-2.5 rounded-xl"
+                style={{
+                  background: "var(--color-expense-light)",
+                  color: "var(--color-expense)",
+                  border: "1px solid var(--color-expense-mid)",
+                  opacity: 0.9,
+                }}
+              >
+                {error}
+              </p>
+            )}
+            {info && (
+              <p
+                className="text-xs font-medium px-3 py-2.5 rounded-xl"
+                style={{
+                  background: "var(--color-income-light)",
+                  color: "var(--color-income)",
+                  border: "1px solid var(--color-income-mid)",
+                  opacity: 0.9,
+                }}
+              >
+                {info}
+              </p>
+            )}
 
-            <button
+            <Button
               type="submit"
+              variant="primary"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-md bg-neutral-900 text-white text-sm hover:bg-neutral-700 border-none cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1"
+              className="w-full !py-2.5 mt-1"
             >
               {loading && <IconLoader2 size={14} className="animate-spin" />}
-              {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
-            </button>
+              {mode === "signin"
+                ? "Sign in"
+                : mode === "signup"
+                  ? "Create account"
+                  : "Send reset link"}
+            </Button>
           </form>
         </div>
 
-        <div className="mt-4 text-center flex flex-col gap-2">
+        {/* Footer links */}
+        <div className="mt-5 text-center flex flex-col gap-2">
           {mode === "signin" && (
             <>
               <button
@@ -151,16 +241,31 @@ export function AuthPage() {
                   setMode("signup");
                   clear();
                 }}
-                className="text-xs text-neutral-500 hover:text-neutral-800 bg-transparent border-none cursor-pointer"
+                className="text-xs bg-transparent border-none cursor-pointer font-medium transition-colors"
+                style={{ color: "var(--color-text-muted)" }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.color = "var(--color-accent)")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.color = "var(--color-text-muted)")
+                }
               >
-                Don't have an account? <span className="font-medium">Create one</span>
+                Don't have an account?{" "}
+                <span style={{ color: "var(--color-accent)" }}>Create one</span>
               </button>
               <button
                 onClick={() => {
                   setMode("reset");
                   clear();
                 }}
-                className="text-xs text-neutral-500 hover:text-neutral-600 bg-transparent border-none cursor-pointer"
+                className="text-xs bg-transparent border-none cursor-pointer font-medium transition-colors"
+                style={{ color: "var(--color-text-muted)" }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.color = "var(--color-text-secondary)")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.color = "var(--color-text-muted)")
+                }
               >
                 Forgot password?
               </button>
@@ -172,13 +277,21 @@ export function AuthPage() {
                 setMode("signin");
                 clear();
               }}
-              className="text-xs text-neutral-500 hover:text-neutral-800 bg-transparent border-none cursor-pointer"
+              className="text-xs bg-transparent border-none cursor-pointer font-medium transition-colors"
+              style={{ color: "var(--color-text-muted)" }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.color = "var(--color-accent)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.color = "var(--color-text-muted)")
+              }
             >
-              Already have an account? <span className="font-medium">Sign in</span>
+              Already have an account?{" "}
+              <span style={{ color: "var(--color-accent)" }}>Sign in</span>
             </button>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

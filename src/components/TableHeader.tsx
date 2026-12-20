@@ -1,5 +1,6 @@
 import { IconPlus } from "@tabler/icons-react";
 import { fmt } from "../utils/finance";
+import { Button } from "./Button";
 import type { Entry, Section } from "../types";
 
 interface Props {
@@ -11,26 +12,49 @@ interface Props {
 export function TableHeader({ section, entries, onAdd }: Props) {
   const isIncome = section === "income";
   const total = entries.reduce((s, e) => s + Number(e.value || 0), 0);
+  const color = isIncome ? "var(--color-income)" : "var(--color-expense)";
+  const colorLight = isIncome
+    ? "var(--color-income-light)"
+    : "var(--color-expense-light)";
+
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 flex-shrink-0">
-      <div className="flex items-center gap-2">
-        <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${isIncome ? "bg-green-100 text-green-800" : "bg-red-100 text-red-700"}`}>
+    <div
+      className="flex items-center justify-between px-4 py-3 flex-shrink-0 relative overflow-hidden glass-gloss"
+      style={{
+        borderBottom: "1px solid rgba(255,255,255,0.72)",
+        background: isIncome ? "rgba(204,251,241,0.52)" : "rgba(255,228,230,0.52)",
+      }}
+    >
+      <div className="flex items-center gap-2.5">
+        <span
+          className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
+          style={{
+            background: isIncome
+              ? "linear-gradient(180deg, rgba(204,251,241,0.9) 0%, rgba(153,246,228,0.65) 100%)"
+              : "linear-gradient(180deg, rgba(255,228,230,0.9) 0%, rgba(254,205,211,0.65) 100%)",
+            border: `1px solid ${isIncome ? "rgba(20,184,166,0.35)" : "rgba(244,63,94,0.3)"}`,
+            boxShadow: "0 1px 0 rgba(255,255,255,0.8) inset",
+            color,
+          }}
+        >
           {isIncome ? "income" : "expenses"}
         </span>
-        <span className="text-xs text-neutral-500">{entries.length} entries</span>
+        <span
+          className="text-xs font-medium"
+          style={{ color: "var(--color-text-secondary)" }}
+        >
+          {entries.length} {entries.length === 1 ? "entry" : "entries"}
+        </span>
       </div>
       <div className="flex items-center gap-3">
-        <span className={`text-sm font-medium ${isIncome ? "text-green-800" : "text-neutral-800"}`}>
+        <span className="text-sm font-bold" style={{ color }}>
           {isIncome ? "+ " : "− "}
           {fmt(total)}
         </span>
-        <button
-          onClick={onAdd}
-          className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-800 border border-neutral-200 rounded-md px-4 py-2 hover:bg-neutral-50 transition-colors bg-transparent cursor-pointer"
-        >
-          <IconPlus size={13} />
+        <Button size="sm" onClick={onAdd}>
+          <IconPlus size={12} />
           Add
-        </button>
+        </Button>
       </div>
     </div>
   );

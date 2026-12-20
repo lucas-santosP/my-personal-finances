@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import { IconChevronLeft, IconChevronRight, IconDownload, IconLayoutDashboard, IconLogout, IconPlus, IconUpload } from "@tabler/icons-react";
+import { Button } from "./Button";
 import { LogoMark } from "./LogoMark";
 import { MONTHS } from "../constants";
 import { calcMonth, getYears, getMonthsForYear, monthKey } from "../utils/finance";
@@ -29,11 +31,15 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
     onClose();
   };
 
-  const dotColor = (y: number, m: number) => {
+  const dotStyle = (y: number, m: number): CSSProperties => {
     const d = months[monthKey(y, m)];
-    if (!d) return "bg-neutral-300";
+    if (!d) return { background: "var(--color-text-muted)", opacity: 0.35 };
     const { balance } = calcMonth(d);
-    return balance > 0 ? "bg-green-600" : balance < 0 ? "bg-red-500" : "bg-neutral-300";
+    return balance > 0
+      ? { background: "var(--color-income-mid)" }
+      : balance < 0
+        ? { background: "var(--color-expense-mid)" }
+        : { background: "var(--color-text-muted)", opacity: 0.35 };
   };
 
   const pendingCount = (y: number, m: number) => {
@@ -61,116 +67,197 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
   return (
     <aside
       className={[
-        "fixed inset-y-0 left-0 z-40 flex flex-col bg-white border-r border-neutral-200 overflow-hidden w-72",
+        "fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden w-72",
+        "glass-sidebar",
         "transition-transform duration-200 ease-in-out",
         isOpen ? "translate-x-0" : "-translate-x-full",
-        "md:relative md:inset-auto md:translate-x-0 md:z-auto md:flex-shrink-0",
+        "md:relative md:inset-auto md:translate-x-0 md:z-auto md:flex-shrink-0 md:rounded-2xl",
       ].join(" ")}
     >
-      <div className="flex justify-between px-4 py-4 border-b border-neutral-200">
-        <div className="flex items-center gap-2 mb-0.5">
+      {/* Header */}
+      <div className="flex justify-between px-4 py-4" style={{ borderBottom: "1px solid var(--glass-border)" }}>
+        <div className="flex items-center gap-2.5">
           <LogoMark size={32} />
-          <p className="text-sm font-semibold tracking-tight">My Finances</p>
+          <p className="text-sm font-bold tracking-tight" style={{ color: "var(--color-text-primary)" }}>
+            My Finances
+          </p>
         </div>
 
-        <div className="flex items-center gap-1 mt-1.5">
+        <div className="flex items-center gap-0.5 mt-1">
           {!years.includes(viewYear) && (
-            <button
+            <Button
+              size="sm"
               onClick={() => {
                 onAddMonth(viewYear, 1);
                 navigate({ page: "month", year: viewYear, month: 1 });
               }}
-              className="ml-1 flex items-center gap-0.5 text-[10px] text-neutral-500 hover:text-neutral-700 border border-neutral-200 rounded px-1.5 py-1 bg-transparent cursor-pointer"
+              className="!text-[10px] !px-2 !py-1"
             >
               <IconPlus size={10} />
               year
-            </button>
+            </Button>
           )}
           <button
             onClick={() => setViewYear((y) => y - 1)}
-            className="p-0.5 rounded text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 bg-transparent border-none cursor-pointer"
+            className="p-1 rounded-lg bg-transparent border-none cursor-pointer transition-colors"
+            style={{ color: "var(--color-text-muted)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-accent)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-muted)")}
           >
-            <IconChevronLeft size={16} />
+            <IconChevronLeft size={15} />
           </button>
-          <span className="text-xs text-neutral-500 font-medium text-center min-w-8">{viewYear}</span>
+          <span className="text-xs font-semibold text-center min-w-8" style={{ color: "var(--color-text-secondary)" }}>
+            {viewYear}
+          </span>
           <button
             onClick={() => setViewYear((y) => y + 1)}
-            className="p-0.5 rounded text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 bg-transparent border-none cursor-pointer"
+            className="p-1 rounded-lg bg-transparent border-none cursor-pointer transition-colors"
+            style={{ color: "var(--color-text-muted)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-accent)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-muted)")}
           >
-            <IconChevronRight size={16} />
+            <IconChevronRight size={15} />
           </button>
         </div>
       </div>
 
-      <div className="px-2 pt-3 pb-1">
+      {/* Dashboard nav */}
+      <div className="px-2.5 pt-3 pb-1">
         <button
           onClick={() => navigate({ page: "dashboard" })}
-          className={`flex items-center gap-2 w-full px-3 py-2 rounded-md text-sm text-left transition-colors border-none cursor-pointer ${
+          className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-sm text-left border-none cursor-pointer transition-all duration-150"
+          style={
             view.page === "dashboard"
-              ? "bg-neutral-100 text-neutral-900 font-medium"
-              : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 bg-transparent"
-          }`}
+              ? {
+                  background: "var(--glass-bg-strong)",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
+                  border: "1px solid var(--glass-border)",
+                  boxShadow: "var(--glass-shadow)",
+                  color: "var(--color-accent)",
+                  fontWeight: 600,
+                }
+              : {
+                  background: "transparent",
+                  border: "1px solid transparent",
+                  color: "var(--color-text-muted)",
+                }
+          }
+          onMouseEnter={(e) => {
+            if (view.page !== "dashboard") {
+              e.currentTarget.style.background = "var(--glass-bg)";
+              e.currentTarget.style.border = "1px solid var(--glass-border-subtle)";
+              e.currentTarget.style.color = "var(--color-text-secondary)";
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (view.page !== "dashboard") {
+              e.currentTarget.style.background = "transparent";
+              e.currentTarget.style.border = "1px solid transparent";
+              e.currentTarget.style.color = "var(--color-text-muted)";
+            }
+          }}
         >
           <IconLayoutDashboard size={16} />
           Dashboard
         </button>
       </div>
 
-      <p className="px-4 pt-3 pb-1 text-[10px] text-neutral-500 uppercase tracking-widest">Months</p>
+      {/* Months section label */}
+      <p className="px-5 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-widest" style={{ color: "var(--color-text-muted)" }}>
+        Months
+      </p>
 
-      <div className="flex-1 overflow-y-auto pb-2">
-        {monthsInYear.length === 0 && <p className="px-4 py-3 text-xs text-neutral-500">No months yet.</p>}
+      {/* Month list */}
+      <div className="flex-1 overflow-y-auto pb-2 px-2.5">
+        {monthsInYear.length === 0 && (
+          <p className="px-3 py-3 text-xs" style={{ color: "var(--color-text-muted)" }}>
+            No months yet.
+          </p>
+        )}
         {monthsInYear.map((m) => {
           const active = view.page === "month" && view.year === viewYear && view.month === m;
           return (
             <button
               key={m}
               onClick={() => navigate({ page: "month", year: viewYear, month: m })}
-              className={`flex items-center justify-between w-full px-4 py-2 text-sm text-left transition-colors border-none cursor-pointer ${
-                active ? "bg-neutral-100 text-neutral-900 font-medium" : "text-neutral-500 hover:bg-neutral-50 hover:text-neutral-800 bg-transparent"
-              }`}
+              className="flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-sm text-left border-none cursor-pointer transition-all duration-150 mb-0.5"
+              style={
+                active
+                  ? {
+                      background: "var(--glass-bg-strong)",
+                      backdropFilter: "blur(12px)",
+                      WebkitBackdropFilter: "blur(12px)",
+                      border: "1px solid var(--glass-border)",
+                      boxShadow: "var(--glass-shadow)",
+                      color: "var(--color-accent)",
+                      fontWeight: 600,
+                    }
+                  : {
+                      background: "transparent",
+                      border: "1px solid transparent",
+                      color: "var(--color-text-muted)",
+                    }
+              }
+              onMouseEnter={(e) => {
+                if (!active) {
+                  e.currentTarget.style.background = "var(--glass-bg)";
+                  e.currentTarget.style.border = "1px solid var(--glass-border-subtle)";
+                  e.currentTarget.style.color = "var(--color-text-secondary)";
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!active) {
+                  e.currentTarget.style.background = "transparent";
+                  e.currentTarget.style.border = "1px solid transparent";
+                  e.currentTarget.style.color = "var(--color-text-muted)";
+                }
+              }}
             >
               <span>{MONTHS[m - 1]}</span>
               <span className="flex items-center gap-2">
                 {pendingCount(viewYear, m) > 0 && (
-                  <span className="text-[10px] font-medium leading-none min-w-4 text-center px-1.5 py-0.5 rounded-full text-white bg-red-600">
+                  <span
+                    className="text-[10px] font-semibold leading-none min-w-4 text-center px-1.5 py-0.5 rounded-full text-white"
+                    style={{ background: "var(--color-expense-mid)" }}
+                  >
                     {pendingCount(viewYear, m)}
                   </span>
                 )}
-                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotColor(viewYear, m)}`} />
+                <span className="w-2 h-2 rounded-full flex-shrink-0" style={dotStyle(viewYear, m)} />
               </span>
             </button>
           );
         })}
       </div>
 
-      <div className="border-t border-neutral-200 p-2.5 flex flex-col gap-1.5">
-        <button
-          onClick={handleAdd}
-          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-md border border-neutral-200 text-xs text-neutral-600 hover:bg-neutral-50 transition-colors bg-transparent cursor-pointer"
-        >
-          <IconPlus size={14} />
+      {/* Footer */}
+      <div className="p-2.5 flex flex-col gap-1.5" style={{ borderTop: "1px solid var(--glass-border)" }}>
+        <Button variant="primary" size="sm" onClick={handleAdd} className="w-full !rounded-xl !py-2">
+          <IconPlus size={13} />
           New month
-        </button>
+        </Button>
         <div className="flex gap-1.5">
-          <button
-            onClick={() => exportJSON(months)}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md border border-neutral-200 text-xs text-neutral-500 hover:bg-neutral-50 bg-transparent cursor-pointer transition-colors"
-          >
-            <IconDownload size={14} />
+          <Button size="sm" onClick={() => exportJSON(months)} className="flex-1 !rounded-xl !py-2">
+            <IconDownload size={13} />
             Export
-          </button>
-          <button
-            onClick={() => importJSON(setMonths, onReplaceAll)}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md border border-neutral-200 text-xs text-neutral-500 hover:bg-neutral-50 bg-transparent cursor-pointer transition-colors"
-          >
-            <IconUpload size={14} />
+          </Button>
+          <Button size="sm" onClick={() => importJSON(setMonths, onReplaceAll)} className="flex-1 !rounded-xl !py-2">
+            <IconUpload size={13} />
             Import
-          </button>
+          </Button>
         </div>
 
-        <div className="flex items-center gap-2.5 px-2 pt-1.5 mt-0.5 border-t border-neutral-100">
-          <div className="w-7 h-7 rounded-full bg-neutral-200 flex items-center justify-center text-xs font-semibold text-neutral-600 uppercase flex-shrink-0">
+        {/* User row */}
+        <div className="flex items-center gap-2.5 px-2 pt-2 mt-0.5" style={{ borderTop: "1px solid var(--glass-border-subtle)" }}>
+          <div
+            className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold uppercase flex-shrink-0"
+            style={{
+              background: "var(--color-accent-light)",
+              color: "var(--color-accent)",
+              border: "1.5px solid var(--glass-border)",
+            }}
+          >
             {user?.photoURL ? (
               <img
                 src={user.photoURL}
@@ -186,11 +273,16 @@ export function Sidebar({ months, setMonths, view, setView, viewYear, setViewYea
               avatarLetter
             )}
           </div>
-          <span className="text-xs text-neutral-500 truncate flex-1 min-w-0">{user?.displayName ?? user?.email}</span>
+          <span className="text-xs truncate flex-1 min-w-0 font-medium" style={{ color: "var(--color-text-secondary)" }}>
+            {user?.displayName ?? user?.email}
+          </span>
           <button
             onClick={logout}
             title="Sign out"
-            className="flex-shrink-0 p-1.5 rounded text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 bg-transparent border-none cursor-pointer"
+            className="flex-shrink-0 p-1.5 rounded-lg bg-transparent border-none cursor-pointer transition-colors"
+            style={{ color: "var(--color-text-muted)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-expense-mid)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-muted)")}
           >
             <IconLogout size={14} />
           </button>
