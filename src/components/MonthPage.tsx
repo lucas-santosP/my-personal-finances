@@ -367,16 +367,19 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
       </div>
 
       {/* Entry modal */}
-      {modal.open && (
-        <EntryModal
-          section={modal.section}
-          entry={modal.entry}
-          onSave={handleSave}
-          onClose={() => setModal({ open: false, section: "income", entry: null })}
-          year={year}
-          month={month}
-        />
-      )}
+      <AnimatePresence>
+        {modal.open && (
+          <EntryModal
+            key="entry-modal"
+            section={modal.section}
+            entry={modal.entry}
+            onSave={handleSave}
+            onClose={() => setModal({ open: false, section: "income", entry: null })}
+            year={year}
+            month={month}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Confirm delete modal */}
       {confirmDel && (

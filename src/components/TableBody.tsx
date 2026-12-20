@@ -232,9 +232,9 @@ export function TableBody({ section, entries, year, month, onEdit, onDelete, onT
                   )}
                   <CategoryBadge category={e.category} />
                 </div>
-                <div className="flex items-center gap-0.5 flex-shrink-0">
+                <div className="flex items-center gap-1.5 flex-shrink-0">
                   <span
-                    className="text-sm font-bold mr-1.5"
+                    className="text-sm font-bold mr-1"
                     style={{
                       color: isIncome ? "var(--color-income)" : "var(--color-text-primary)",
                     }}
@@ -359,7 +359,7 @@ export function TableBody({ section, entries, year, month, onEdit, onDelete, onT
                   <PaidButton paid={e.paid} overdue={overdue} onClick={() => onToggle(e.id)} />
                 </td>
                 <td className="px-2 py-2.5 text-right">
-                  <div className="flex items-center gap-0.5 justify-end">
+                  <div className="flex items-center gap-1.5 justify-end">
                     <ActionBtn onClick={() => onEdit(e)} title="Edit">
                       <IconPencil size={15} />
                     </ActionBtn>
