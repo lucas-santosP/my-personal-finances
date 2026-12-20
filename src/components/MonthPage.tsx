@@ -10,6 +10,7 @@ import { TableHeader } from "./TableHeader";
 import { TableBody } from "./TableBody";
 import { Button } from "./Button";
 import { SplitHandle } from "./SplitHandle";
+import { ScrollArea } from "./ScrollArea";
 import { useSplitRatio } from "../hooks/useSplitRatio";
 import type { Entry, MonthData, MonthsMap, Section, View } from "../types";
 
@@ -263,7 +264,7 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
           {/* Income table */}
           <div className="flex flex-col md:min-h-0 md:flex-shrink-0 md:basis-[var(--income-ratio)] glass rounded-2xl overflow-hidden">
             <TableHeader section="income" entries={data.income} onAdd={() => setModal({ open: true, section: "income", entry: null })} />
-            <div className="md:overflow-auto md:flex-1">
+            <ScrollArea className="md:flex-1 md:min-h-0">
               <TableBody
                 section="income"
                 entries={data.income}
@@ -273,7 +274,7 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
                 onDelete={(id) => deleteEntry("income", id)}
                 onToggle={(id) => togglePaid("income", id)}
               />
-            </div>
+            </ScrollArea>
             <div
               className="px-4 py-2.5 flex items-center justify-between flex-shrink-0"
               style={{
@@ -303,7 +304,7 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
           {/* Expenses table */}
           <div className="flex flex-col md:min-h-0 md:flex-1 md:basis-0 glass rounded-2xl overflow-hidden">
             <TableHeader section="expenses" entries={data.expenses} onAdd={() => setModal({ open: true, section: "expenses", entry: null })} />
-            <div className="md:overflow-auto md:flex-1">
+            <ScrollArea className="md:flex-1 md:min-h-0">
               <TableBody
                 section="expenses"
                 entries={data.expenses}
@@ -313,7 +314,7 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
                 onDelete={(id) => deleteEntry("expenses", id)}
                 onToggle={(id) => togglePaid("expenses", id)}
               />
-            </div>
+            </ScrollArea>
             <div
               className="px-4 py-2.5 flex items-center justify-between flex-shrink-0"
               style={{

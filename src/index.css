@@ -438,3 +438,23 @@
     box-shadow: 0 0 16px var(--color-expense-glow);
   }
 }
+
+.os-scrollbar.os-theme-aero {
+  box-sizing: border-box;
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+  --os-track-border-radius: 9999px;
+  --os-track-bg: none;
+  --os-track-bg-hover: rgba(14, 165, 233, 0.06);
+  --os-track-bg-active: rgba(14, 165, 233, 0.1);
+  --os-handle-border-radius: 9999px;
+  --os-handle-bg: rgba(14, 165, 233, 0.35);
+  --os-handle-bg-hover: rgba(14, 165, 233, 0.55);
+  --os-handle-bg-active: rgba(2, 132, 199, 0.7);
+  --os-handle-min-size: 32px;
+  --os-handle-perpendicular-size: 50%;
+  --os-handle-perpendicular-size-hover: 100%;
+  --os-handle-perpendicular-size-active: 100%;
+  --os-handle-interactive-area-offset: 4px;
+}
