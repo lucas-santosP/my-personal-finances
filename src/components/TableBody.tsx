@@ -1,23 +1,12 @@
 import { useState } from "react";
-import {
-  IconCheck,
-  IconChevronDown,
-  IconChevronUp,
-  IconPencil,
-  IconX,
-} from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconChevronUp, IconPencil, IconX } from "@tabler/icons-react";
 import { fmt } from "../utils/finance";
 import type { Entry, Section } from "../types";
 
 type SortField = "description" | "kind" | "dueDay" | "category" | "value" | "paid";
 type SortDir = "asc" | "desc";
 
-function compareEntries(
-  a: Entry,
-  b: Entry,
-  field: SortField,
-  dir: SortDir,
-): number {
+function compareEntries(a: Entry, b: Entry, field: SortField, dir: SortDir): number {
   let cmp = 0;
   switch (field) {
     case "description":
@@ -40,11 +29,7 @@ function compareEntries(
   return dir === "desc" ? -cmp : cmp;
 }
 
-function sortEntries(
-  entries: Entry[],
-  field: SortField,
-  dir: SortDir,
-): Entry[] {
+function sortEntries(entries: Entry[], field: SortField, dir: SortDir): Entry[] {
   return [...entries].sort((a, b) => {
     const primary = compareEntries(a, b, field, dir);
     if (primary !== 0) return primary;
@@ -53,15 +38,7 @@ function sortEntries(
   });
 }
 
-function PaidButton({
-  paid,
-  overdue,
-  onClick,
-}: {
-  paid: boolean;
-  overdue: boolean;
-  onClick: () => void;
-}) {
+function PaidButton({ paid, overdue, onClick }: { paid: boolean; overdue: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
@@ -129,17 +106,7 @@ function CategoryBadge({ category }: { category: string }) {
   );
 }
 
-function ActionBtn({
-  onClick,
-  title,
-  danger,
-  children,
-}: {
-  onClick: () => void;
-  title: string;
-  danger?: boolean;
-  children: React.ReactNode;
-}) {
+function ActionBtn({ onClick, title, danger, children }: { onClick: () => void; title: string; danger?: boolean; children: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
@@ -187,15 +154,7 @@ interface Props {
   onToggle: (id: string) => void;
 }
 
-export function TableBody({
-  section,
-  entries,
-  year,
-  month,
-  onEdit,
-  onDelete,
-  onToggle,
-}: Props) {
+export function TableBody({ section, entries, year, month, onEdit, onDelete, onToggle }: Props) {
   const isIncome = section === "income";
   const [sortField, setSortField] = useState<SortField>("dueDay");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
@@ -216,15 +175,11 @@ export function TableBody({
 
   const rows = sortEntries(entries, sortField, sortDir);
   const today = new Date().getDate();
-  const isCurrentMonth =
-    new Date().getFullYear() === year && new Date().getMonth() + 1 === month;
+  const isCurrentMonth = new Date().getFullYear() === year && new Date().getMonth() + 1 === month;
 
   if (rows.length === 0)
     return (
-      <div
-        className="py-10 text-center text-sm font-medium"
-        style={{ color: "var(--color-text-muted)" }}
-      >
+      <div className="py-10 text-center text-sm font-medium" style={{ color: "var(--color-text-muted)" }}>
         No {isIncome ? "income" : "expenses"} yet.
       </div>
     );
@@ -234,11 +189,7 @@ export function TableBody({
       {/* Mobile cards */}
       <div className="md:hidden flex flex-col gap-2 p-2.5">
         {rows.map((e) => {
-          const overdue =
-            !isIncome &&
-            isCurrentMonth &&
-            !!e.dueDay &&
-            Number(e.dueDay) < today;
+          const overdue = !isIncome && isCurrentMonth && !!e.dueDay && Number(e.dueDay) < today;
           return (
             <div
               key={e.id}
@@ -259,36 +210,23 @@ export function TableBody({
               />
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p
-                    className="text-sm font-semibold truncate"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
+                  <p className="text-sm font-semibold truncate" style={{ color: "var(--color-text-primary)" }}>
                     {e.description}
                   </p>
                   {e.note && (
-                    <p
-                      className="text-xs truncate mt-0.5"
-                      style={{ color: "var(--color-text-muted)" }}
-                    >
+                    <p className="text-xs truncate mt-0.5" style={{ color: "var(--color-text-muted)" }}>
                       {e.note}
                     </p>
                   )}
                 </div>
-                <PaidButton
-                  paid={e.paid}
-                  overdue={overdue}
-                  onClick={() => onToggle(e.id)}
-                />
+                <PaidButton paid={e.paid} overdue={overdue} onClick={() => onToggle(e.id)} />
               </div>
 
               <div className="flex items-center justify-between mt-2.5 gap-2">
                 <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                   <KindBadge kind={e.kind} />
                   {e.dueDay && (
-                    <span
-                      className="text-xs font-medium flex-shrink-0"
-                      style={{ color: "var(--color-text-muted)" }}
-                    >
+                    <span className="text-xs font-medium flex-shrink-0" style={{ color: "var(--color-text-muted)" }}>
                       Day {e.dueDay}
                     </span>
                   )}
@@ -298,9 +236,7 @@ export function TableBody({
                   <span
                     className="text-sm font-bold mr-1.5"
                     style={{
-                      color: isIncome
-                        ? "var(--color-income)"
-                        : "var(--color-text-primary)",
+                      color: isIncome ? "var(--color-income)" : "var(--color-text-primary)",
                     }}
                   >
                     {fmt(e.value)}
@@ -308,11 +244,7 @@ export function TableBody({
                   <ActionBtn onClick={() => onEdit(e)} title="Edit">
                     <IconPencil size={14} />
                   </ActionBtn>
-                  <ActionBtn
-                    onClick={() => onDelete(e.id)}
-                    title="Delete"
-                    danger
-                  >
+                  <ActionBtn onClick={() => onDelete(e.id)} title="Delete" danger>
                     <IconX size={14} />
                   </ActionBtn>
                 </div>
@@ -337,12 +269,10 @@ export function TableBody({
           <tr
             className="sticky top-0 z-10"
             style={{
-              background: isIncome
-                ? "linear-gradient(160deg, rgba(204,251,241,0.62) 0%, rgba(255,255,255,0.52) 100%)"
-                : "linear-gradient(160deg, rgba(255,228,230,0.62) 0%, rgba(255,255,255,0.52) 100%)",
-              backdropFilter: "blur(16px)",
-              WebkitBackdropFilter: "blur(16px)",
-              boxShadow: "0 1px 0 rgba(255,255,255,0.72)",
+              background: isIncome ? "linear-gradient(160deg, #dffcf5 0%, #f7fdfc 100%)" : "linear-gradient(160deg, #ffeef0 0%, #fff9fa 100%)",
+              boxShadow: isIncome
+                ? "0 1px 0 rgba(20,184,166,0.22), 0 4px 10px -6px rgba(15,118,110,0.25)"
+                : "0 1px 0 rgba(244,63,94,0.2), 0 4px 10px -6px rgba(190,18,60,0.22)",
             }}
           >
             {(
@@ -368,26 +298,15 @@ export function TableBody({
                 style={{ color: "var(--color-text-secondary)" }}
                 onClick={h.field ? () => handleSort(h.field!) : undefined}
                 onMouseEnter={(e) => {
-                  if (h.field)
-                    (e.currentTarget as HTMLElement).style.color =
-                      "var(--color-accent)";
+                  if (h.field) (e.currentTarget as HTMLElement).style.color = "var(--color-accent)";
                 }}
                 onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.color =
-                    "var(--color-text-secondary)";
+                  (e.currentTarget as HTMLElement).style.color = "var(--color-text-secondary)";
                 }}
               >
-                <span
-                  className={`inline-flex items-center gap-0.5 ${i >= 4 ? "justify-end" : ""}`}
-                >
+                <span className={`inline-flex items-center gap-0.5 ${i >= 4 ? "justify-end" : ""}`}>
                   {h.label}
-                  {h.field &&
-                    sortField === h.field &&
-                    (sortDir === "asc" ? (
-                      <IconChevronUp size={11} />
-                    ) : (
-                      <IconChevronDown size={11} />
-                    ))}
+                  {h.field && sortField === h.field && (sortDir === "asc" ? <IconChevronUp size={11} /> : <IconChevronDown size={11} />)}
                 </span>
               </th>
             ))}
@@ -395,11 +314,7 @@ export function TableBody({
         </thead>
         <tbody>
           {rows.map((e) => {
-            const overdue =
-              !isIncome &&
-              isCurrentMonth &&
-              !!e.dueDay &&
-              Number(e.dueDay) < today;
+            const overdue = !isIncome && isCurrentMonth && !!e.dueDay && Number(e.dueDay) < today;
             return (
               <tr
                 key={e.id}
@@ -413,17 +328,11 @@ export function TableBody({
                 }}
               >
                 <td className="px-3 py-2.5">
-                  <p
-                    className="text-sm font-semibold truncate"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
+                  <p className="text-sm font-semibold truncate" style={{ color: "var(--color-text-primary)" }}>
                     {e.description}
                   </p>
                   {e.note && (
-                    <p
-                      className="text-xs truncate"
-                      style={{ color: "var(--color-text-muted)" }}
-                    >
+                    <p className="text-xs truncate" style={{ color: "var(--color-text-muted)" }}>
                       {e.note}
                     </p>
                   )}
@@ -431,10 +340,7 @@ export function TableBody({
                 <td className="px-3 py-2.5">
                   <KindBadge kind={e.kind} />
                 </td>
-                <td
-                  className="px-3 py-2.5 text-sm"
-                  style={{ color: "var(--color-text-secondary)" }}
-                >
+                <td className="px-3 py-2.5 text-sm" style={{ color: "var(--color-text-secondary)" }}>
                   {e.dueDay ? `Day ${e.dueDay}` : "—"}
                 </td>
                 <td className="px-3 py-2.5">
@@ -443,31 +349,21 @@ export function TableBody({
                 <td className="px-3 py-2.5 text-right text-sm font-bold">
                   <span
                     style={{
-                      color: isIncome
-                        ? "var(--color-income)"
-                        : "var(--color-text-primary)",
+                      color: isIncome ? "var(--color-income)" : "var(--color-text-primary)",
                     }}
                   >
                     {fmt(e.value)}
                   </span>
                 </td>
                 <td className="px-3 py-2.5 text-right">
-                  <PaidButton
-                    paid={e.paid}
-                    overdue={overdue}
-                    onClick={() => onToggle(e.id)}
-                  />
+                  <PaidButton paid={e.paid} overdue={overdue} onClick={() => onToggle(e.id)} />
                 </td>
                 <td className="px-2 py-2.5 text-right">
                   <div className="flex items-center gap-0.5 justify-end">
                     <ActionBtn onClick={() => onEdit(e)} title="Edit">
                       <IconPencil size={15} />
                     </ActionBtn>
-                    <ActionBtn
-                      onClick={() => onDelete(e.id)}
-                      title="Delete"
-                      danger
-                    >
+                    <ActionBtn onClick={() => onDelete(e.id)} title="Delete" danger>
                       <IconX size={15} />
                     </ActionBtn>
                   </div>

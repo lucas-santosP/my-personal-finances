@@ -13,9 +13,6 @@ export function TableHeader({ section, entries, onAdd }: Props) {
   const isIncome = section === "income";
   const total = entries.reduce((s, e) => s + Number(e.value || 0), 0);
   const color = isIncome ? "var(--color-income)" : "var(--color-expense)";
-  const colorLight = isIncome
-    ? "var(--color-income-light)"
-    : "var(--color-expense-light)";
 
   return (
     <div

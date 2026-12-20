@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { IconCopy, IconMenu2, IconTrash } from "@tabler/icons-react";
 import { MONTHS } from "../constants";
@@ -8,6 +9,8 @@ import { EntryModal } from "./EntryModal";
 import { TableHeader } from "./TableHeader";
 import { TableBody } from "./TableBody";
 import { Button } from "./Button";
+import { SplitHandle } from "./SplitHandle";
+import { useSplitRatio } from "../hooks/useSplitRatio";
 import type { Entry, MonthData, MonthsMap, Section, View } from "../types";
 
 interface ModalState {
@@ -25,6 +28,11 @@ interface Props {
   setView: (v: View) => void;
   onOpenSidebar: () => void;
 }
+
+const SPLIT_STORAGE_KEY = "month-split-ratio";
+const SPLIT_DEFAULT = 0.35;
+const SPLIT_MIN = 0.15;
+const SPLIT_MAX = 0.8;
 
 function MiniModal({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   return (
@@ -75,6 +83,8 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
     entry: null,
   });
   const [confirmDel, setConfirmDel] = useState(false);
+  const tablesRef = useRef<HTMLDivElement>(null);
+  const split = useSplitRatio(SPLIT_STORAGE_KEY, SPLIT_DEFAULT, SPLIT_MIN, SPLIT_MAX);
   const [showCopy, setShowCopy] = useState(false);
   const [copyTarget, setCopyTarget] = useState({
     year,
@@ -245,63 +255,79 @@ export function MonthPage({ uid, year, month, months, setMonths, setView, onOpen
       </div>
 
       <div className="flex flex-col gap-3 p-4 bg-transparent md:flex-1 md:min-h-0 md:px-6 md:overflow-hidden">
-        {/* Income table */}
-        <div className="flex flex-col md:min-h-0 md:flex-shrink-0 md:max-h-[35%] glass rounded-2xl overflow-hidden">
-          <TableHeader section="income" entries={data.income} onAdd={() => setModal({ open: true, section: "income", entry: null })} />
-          <div className="md:overflow-auto md:flex-1">
-            <TableBody
-              section="income"
-              entries={data.income}
-              year={year}
-              month={month}
-              onEdit={(e) => setModal({ open: true, section: "income", entry: e })}
-              onDelete={(id) => deleteEntry("income", id)}
-              onToggle={(id) => togglePaid("income", id)}
-            />
+        <div
+          ref={tablesRef}
+          className="flex flex-col gap-3 md:gap-1.5 md:flex-1 md:min-h-0"
+          style={{ "--income-ratio": `${split.ratio * 100}%` } as CSSProperties}
+        >
+          {/* Income table */}
+          <div className="flex flex-col md:min-h-0 md:flex-shrink-0 md:basis-[var(--income-ratio)] glass rounded-2xl overflow-hidden">
+            <TableHeader section="income" entries={data.income} onAdd={() => setModal({ open: true, section: "income", entry: null })} />
+            <div className="md:overflow-auto md:flex-1">
+              <TableBody
+                section="income"
+                entries={data.income}
+                year={year}
+                month={month}
+                onEdit={(e) => setModal({ open: true, section: "income", entry: e })}
+                onDelete={(id) => deleteEntry("income", id)}
+                onToggle={(id) => togglePaid("income", id)}
+              />
+            </div>
+            <div
+              className="px-4 py-2.5 flex items-center justify-between flex-shrink-0"
+              style={{
+                borderTop: "1px solid var(--glass-border)",
+                background: "linear-gradient(135deg, rgba(20,184,166,0.1) 0%, rgba(20,184,166,0.04) 100%)",
+              }}
+            >
+              <span className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
+                Total income
+              </span>
+              <span className="text-sm font-bold" style={{ color: "var(--color-income)" }}>
+                {fmt(totalIncome)}
+              </span>
+            </div>
           </div>
-          <div
-            className="px-4 py-2.5 flex items-center justify-between flex-shrink-0"
-            style={{
-              borderTop: "1px solid var(--glass-border)",
-              background: "linear-gradient(135deg, rgba(20,184,166,0.1) 0%, rgba(20,184,166,0.04) 100%)",
-            }}
-          >
-            <span className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
-              Total income
-            </span>
-            <span className="text-sm font-bold" style={{ color: "var(--color-income)" }}>
-              {fmt(totalIncome)}
-            </span>
-          </div>
-        </div>
 
-        {/* Expenses table */}
-        <div className="flex flex-col md:min-h-0 md:flex-1 glass rounded-2xl overflow-hidden">
-          <TableHeader section="expenses" entries={data.expenses} onAdd={() => setModal({ open: true, section: "expenses", entry: null })} />
-          <div className="md:overflow-auto md:flex-1">
-            <TableBody
-              section="expenses"
-              entries={data.expenses}
-              year={year}
-              month={month}
-              onEdit={(e) => setModal({ open: true, section: "expenses", entry: e })}
-              onDelete={(id) => deleteEntry("expenses", id)}
-              onToggle={(id) => togglePaid("expenses", id)}
-            />
-          </div>
-          <div
-            className="px-4 py-2.5 flex items-center justify-between flex-shrink-0"
-            style={{
-              borderTop: "1px solid var(--glass-border)",
-              background: "linear-gradient(135deg, rgba(244,63,94,0.1) 0%, rgba(244,63,94,0.04) 100%)",
-            }}
-          >
-            <span className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
-              Total expenses
-            </span>
-            <span className="text-sm font-bold" style={{ color: "var(--color-expense)" }}>
-              {fmt(totalExpenses)}
-            </span>
+          <SplitHandle
+            containerRef={tablesRef}
+            ratio={split.ratio}
+            min={SPLIT_MIN}
+            max={SPLIT_MAX}
+            onChange={split.setRatio}
+            onCommit={split.commit}
+            onReset={split.reset}
+          />
+
+          {/* Expenses table */}
+          <div className="flex flex-col md:min-h-0 md:flex-1 md:basis-0 glass rounded-2xl overflow-hidden">
+            <TableHeader section="expenses" entries={data.expenses} onAdd={() => setModal({ open: true, section: "expenses", entry: null })} />
+            <div className="md:overflow-auto md:flex-1">
+              <TableBody
+                section="expenses"
+                entries={data.expenses}
+                year={year}
+                month={month}
+                onEdit={(e) => setModal({ open: true, section: "expenses", entry: e })}
+                onDelete={(id) => deleteEntry("expenses", id)}
+                onToggle={(id) => togglePaid("expenses", id)}
+              />
+            </div>
+            <div
+              className="px-4 py-2.5 flex items-center justify-between flex-shrink-0"
+              style={{
+                borderTop: "1px solid var(--glass-border)",
+                background: "linear-gradient(135deg, rgba(244,63,94,0.1) 0%, rgba(244,63,94,0.04) 100%)",
+              }}
+            >
+              <span className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
+                Total expenses
+              </span>
+              <span className="text-sm font-bold" style={{ color: "var(--color-expense)" }}>
+                {fmt(totalExpenses)}
+              </span>
+            </div>
           </div>
         </div>
 
