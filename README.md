@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="public/logo.png" width="96" alt="p-finance logo" />
+  <img src="public/logo.png" width="96" alt="My Finances logo" />
 </p>
 
 <h1 align="center">My Finances</h1>
 
 <p align="center">
   A personal finance tracker to manage monthly income and expenses,<br/>
-  with real-time cloud sync and multi-device access.
+  with real-time cloud sync, multi-device access and a glossy Aero-inspired look.
 </p>
 
 <p align="center">
@@ -28,13 +28,16 @@
 
 ## Features
 
-- **Monthly view** — add, edit, delete income and expense entries; toggle paid/received status; track spending rate
+- **Monthly view** — add, edit, delete income and expense entries; toggle paid/received status; balance, unpaid and spending rate at a glance
+- **Resizable tables** — drag the handle between income and expenses to change their proportion; on very wide screens they sit side by side
+- **New month picker** — create any free month of the year; the button is disabled once all 12 months exist
 - **Dashboard** — yearly overview with income vs. expense bar chart, top expense categories, and monthly summaries
 - **Authentication** — email/password or Google sign-in via Firebase Auth
 - **Cloud storage** — Firestore stores each month as an isolated document per user
 - **Import / Export** — back up and restore all data as a JSON file
-- **Copy month** — duplicate a month's entries to another period with paid status reset
-- **Responsive** — desktop table layout and mobile card list; modal becomes a bottom sheet on small screens
+- **Copy month** — duplicate a month's entries to another period with paid status reset; warns before replacing a month that already has entries
+- **Responsive** — desktop table layout and mobile card list; the entry modal becomes a draggable bottom drawer on small screens
+- **Aero design** — translucent glass surfaces, sky-blue palette and overlay scrollbars that only appear on hover, inspired by the Windows Vista / 7 Aero era
 
 ## Stack
 
@@ -43,6 +46,8 @@
 | Framework       | [React 18](https://react.dev) + [TypeScript 5](https://www.typescriptlang.org) |
 | Bundler         | [Vite 5](https://vitejs.dev)                                                   |
 | Styling         | [Tailwind CSS 3](https://tailwindcss.com)                                      |
+| Animation       | [Motion](https://motion.dev)                                                   |
+| Scrollbars      | [OverlayScrollbars](https://kingsora.github.io/OverlayScrollbars)              |
 | Charts          | [Recharts 2](https://recharts.org)                                             |
 | Icons           | [Tabler Icons](https://tabler.io/icons)                                        |
 | Date picker     | [react-day-picker 8](https://react-day-picker.js.org)                          |
@@ -57,8 +62,8 @@
 ### 1. Clone and install
 
 ```bash
-git clone <repo-url>
-cd p-finance
+git clone https://github.com/lucas-santosP/my-personal-finances.git
+cd my-personal-finances
 bun install
 ```
 
@@ -96,15 +101,20 @@ bun dev
 
 ## Scripts
 
-| Command                | Description                          |
-| ---------------------- | ------------------------------------ |
-| `bun dev`              | Start dev server                     |
-| `bun run build`        | Type-check and build for production  |
-| `bun run preview`      | Preview the production build locally |
-| `bun run lint`         | Run ESLint                           |
-| `bun run lint:fix`     | Run ESLint and auto-fix              |
-| `bun run format`       | Format all files with Prettier       |
-| `bun run format:check` | Check formatting without writing     |
+| Command                | Description                               |
+| ---------------------- | ----------------------------------------- |
+| `bun dev`              | Start dev server                          |
+| `bun run build`        | Type-check and build for production       |
+| `bun run preview`      | Preview the production build locally      |
+| `bun run lint`         | Run ESLint                                |
+| `bun run lint:fix`     | Run ESLint and auto-fix                   |
+| `bun run format`       | Format all files with Prettier            |
+| `bun run format:check` | Check formatting without writing          |
+| `bun run gen-icons`    | Generate PNG icons from `public/logo.svg` |
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
